@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Бипланетарный редуктор — SolidWorks FEA & WebXR (Meta Quest 3S)</title>
+    <title>3D Бипланетарный редуктор — Эвольвента 45°, SolidWorks FEA & Meta Quest 3S VR</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <style>
@@ -15,7 +15,7 @@
             height: 100%;
             overflow: hidden;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #161b24;
+            background-color: #141923;
             color: #f1f5f9;
             user-select: none;
             -webkit-user-select: none;
@@ -29,11 +29,11 @@
         }
         .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
         .glass-panel {
-            background: rgba(15, 20, 30, 0.86);
+            background: rgba(14, 19, 29, 0.88);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
         }
         input[type="range"] {
             -webkit-appearance: none;
@@ -73,7 +73,6 @@
             background: rgba(255, 255, 255, 0.22);
             border-radius: 10px;
         }
-        /* SolidWorks 12-band rainbow colorbar */
         .sw-colorbar-discrete {
             background: linear-gradient(to top,
                 #0000ff 0%, #0000ff 8.33%,
@@ -106,16 +105,15 @@
     </script>
 </head>
 <body>
-    <!-- 3D Холст -->
     <div id="canvas-container"></div>
 
-    <!-- ВЕРХНЯЯ ЛЕВАЯ КАРТОЧКА: ЗАГОЛОВОК + КНОПКИ WEBXR -->
-    <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[290px] sm:max-w-xs pointer-events-auto">
+    <!-- ВЕРХНЯЯ ЛЕВАЯ КАРТОЧКА: ТЕЛЕМЕТРИЯ + WEBXR -->
+    <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[295px] sm:max-w-xs pointer-events-auto">
         <div class="glass-panel rounded-2xl px-4 py-3">
             <div class="flex items-center justify-between gap-2">
                 <div>
-                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">Бипланетарный редуктор 3D</h1>
-                    <p class="text-[11px] text-slate-300 mt-0.5">CAD + SolidWorks FEA + Quest 3S XR</p>
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">Бипланетарный редуктор CAD</h1>
+                    <p class="text-[11px] text-slate-300 mt-0.5">Эвольвента 20° • Фаски 45° • FEA • XR</p>
                 </div>
                 <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0"></span>
             </div>
@@ -129,10 +127,10 @@
 
         <!-- Кнопки WebXR для Meta Quest 3S -->
         <div class="flex gap-1.5">
-            <button id="btn-enter-vr" class="flex-1 glass-panel hover:bg-indigo-600/80 border-indigo-400/40 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-white transition flex items-center justify-center gap-1.5" title="Запустить VR в Meta Quest 3S">
+            <button id="btn-enter-vr" class="flex-1 glass-panel hover:bg-indigo-600/80 border-indigo-400/40 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-white transition flex items-center justify-center gap-1.5">
                 <span>🥽</span> <span>VR (Quest 3S)</span>
             </button>
-            <button id="btn-enter-mr" class="flex-1 glass-panel hover:bg-emerald-600/80 border-emerald-400/40 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-white transition flex items-center justify-center gap-1.5" title="Смешанная реальность Passthrough">
+            <button id="btn-enter-mr" class="flex-1 glass-panel hover:bg-emerald-600/80 border-emerald-400/40 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-white transition flex items-center justify-center gap-1.5">
                 <span>🌐</span> <span>MR Passthrough</span>
             </button>
         </div>
@@ -146,13 +144,12 @@
         <span class="hidden sm:inline">Панель</span>
     </button>
 
-    <!-- ЛЕГЕНДА SOLIDWORKS SIMULATION (СПРАВА, ПОЯВЛЯЕТСЯ ПРИ АКТИВНОМ FEA) -->
-    <div id="sw-legend-hud" class="hidden fixed top-16 right-3 sm:right-[345px] z-20 glass-panel rounded-2xl p-3 w-[165px] pointer-events-auto">
+    <!-- ЛЕГЕНДА SOLIDWORKS SIMULATION -->
+    <div id="sw-legend-hud" class="hidden fixed top-16 right-3 sm:right-[345px] z-20 glass-panel rounded-2xl p-3 w-[168px] pointer-events-auto">
         <div class="text-[11px] font-bold text-white tracking-tight">von Mises (МПа)</div>
         <div id="sw-mat-subtitle" class="text-[10px] text-slate-400 truncate mb-2">ABS пластик</div>
         <div class="flex items-stretch gap-2.5 h-[190px] relative">
             <div id="sw-colorbar" class="w-5 rounded-md sw-colorbar-discrete border border-white/25 relative shrink-0">
-                <!-- Маркер предела текучести -->
                 <div id="sw-yield-marker" class="hidden absolute -right-1.5 w-8 flex items-center pointer-events-none" style="bottom: 50%;">
                     <div class="w-0 h-0 border-y-[4px] border-y-transparent border-r-[6px] border-r-red-500"></div>
                     <div class="h-[2px] flex-1 bg-red-500"></div>
@@ -187,16 +184,15 @@
 
     <!-- ГЛАВНАЯ БОКОВАЯ ПАНЕЛЬ УПРАВЛЕНИЯ -->
     <aside id="control-panel" class="fixed top-16 right-3 bottom-16 z-20 w-[315px] max-w-[calc(100vw-24px)] glass-panel rounded-2xl flex flex-col overflow-hidden transition-all duration-300 origin-top-right">
-        <!-- 4 вкладки -->
         <div class="grid grid-cols-4 border-b border-white/10 p-1.5 gap-1 bg-black/25 shrink-0">
-            <button data-tab="control" class="tab-btn py-2 rounded-xl text-[11px] font-semibold transition bg-sky-500 text-slate-950">Механизм</button>
+            <button data-tab="control" class="tab-btn py-2 rounded-xl text-[11px] font-semibold transition bg-sky-500 text-slate-950">Механика</button>
             <button data-tab="fea" class="tab-btn py-2 rounded-xl text-[11px] font-semibold transition text-slate-300 hover:bg-white/10">Нагрузки</button>
-            <button data-tab="trails" class="tab-btn py-2 rounded-xl text-[11px] font-semibold transition text-slate-300 hover:bg-white/10">Следы</button>
+            <button data-tab="trails" class="tab-btn py-2 rounded-xl text-[11px] font-semibold transition text-slate-300 hover:bg-white/10">Траектории</button>
             <button data-tab="colors" class="tab-btn py-2 rounded-xl text-[11px] font-semibold transition text-slate-300 hover:bg-white/10">Цвета</button>
         </div>
 
         <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
-            <!-- ВКЛАДКА 1: МЕХАНИЗМ -->
+            <!-- ВКЛАДКА 1: МЕХАНИКА -->
             <div id="tab-control" class="tab-content space-y-4">
                 <div class="grid grid-cols-3 gap-2">
                     <button id="btn-play" class="col-span-2 py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition flex items-center justify-center gap-1.5">
@@ -216,8 +212,8 @@
                 <div class="space-y-1.5">
                     <label class="block text-xs text-slate-300">Кинематический режим</label>
                     <select id="select-mode" class="w-full rounded-xl bg-slate-900/95 border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400">
-                        <option value="reducer">Редуктор (корпус закреплён)</option>
-                        <option value="biplanetary" selected>Бипланетарный (венец закреплён)</option>
+                        <option value="reducer">Стандартный редуктор</option>
+                        <option value="biplanetary" selected>Дифференциальный (венец закреплён)</option>
                         <option value="spirograph">Спирограф-турбо (встречный)</option>
                     </select>
                 </div>
@@ -232,7 +228,7 @@
 
                 <div class="space-y-2.5 pt-2 border-t border-white/10">
                     <label class="flex items-center justify-between cursor-pointer text-xs">
-                        <span class="text-slate-200">Рентген / Прозрачность (X-Ray)</span>
+                        <span class="text-slate-200">Призрачный режим корпуса</span>
                         <input id="chk-ghost" type="checkbox" class="w-4 h-4 accent-sky-400 rounded cursor-pointer">
                     </label>
                     <label class="flex items-center justify-between cursor-pointer text-xs">
@@ -250,8 +246,8 @@
             <div id="tab-fea" class="tab-content hidden space-y-4">
                 <label class="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-blue-600/25 via-emerald-500/20 to-red-500/25 border border-sky-400/40 cursor-pointer">
                     <div>
-                        <div class="text-xs font-bold text-white">Режим SolidWorks FEA</div>
-                        <div class="text-[10px] text-slate-300">Карта напряжений von Mises</div>
+                        <div class="text-xs font-bold text-white">SolidWorks FEA (von Mises)</div>
+                        <div class="text-[10px] text-slate-300">Динамическая карта напряжений</div>
                     </div>
                     <input id="chk-fea-enable" type="checkbox" class="w-5 h-5 accent-sky-400 cursor-pointer">
                 </label>
@@ -267,7 +263,7 @@
                 <div class="space-y-1.5">
                     <label class="block text-xs text-slate-300">Материал деталей</label>
                     <select id="select-material" class="w-full rounded-xl bg-slate-900/95 border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400">
-                        <option value="abs" selected>ABS пластик (3D-печать, σ_т = 40 МПа)</option>
+                        <option value="abs" selected>ABS пластик 50% infill (σ_т = 36 МПа)</option>
                         <option value="pa12">Нейлон PA12 (σ_т = 48 МПа)</option>
                         <option value="al6061">Алюминий 6061-T6 (σ_т = 276 МПа)</option>
                         <option value="steel45">Сталь 45 (σ_т = 355 МПа)</option>
@@ -280,38 +276,32 @@
                         <input id="chk-fea-discrete" type="checkbox" checked class="w-4 h-4 accent-sky-400 cursor-pointer">
                     </label>
                     <label class="flex items-center justify-between cursor-pointer">
-                        <span class="text-slate-200">Сетка КЭ (Wireframe FEA Mesh)</span>
+                        <span class="text-slate-200">Сетка КЭ (Wireframe FEA)</span>
                         <input id="chk-fea-wire" type="checkbox" class="w-4 h-4 accent-sky-400 cursor-pointer">
                     </label>
                     <label class="flex items-center justify-between cursor-pointer">
-                        <span class="text-slate-200">Векторы сил и закреплений</span>
+                        <span class="text-slate-200">3D-векторы сил и закреплений</span>
                         <input id="chk-fea-vectors" type="checkbox" checked class="w-4 h-4 accent-fuchsia-400 cursor-pointer">
                     </label>
-                </div>
-
-                <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300 space-y-1">
-                    <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-fuchsia-500 mr-1.5"></span>Сиреневый: входной момент M_вх</div>
-                    <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 mr-1.5"></span>Оранжевый: окружные силы F_t в зубьях</div>
-                    <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 mr-1.5"></span>Зелёный: закрепления (Fixtures)</div>
                 </div>
             </div>
 
             <!-- ВКЛАДКА 3: ТРАЕКТОРИИ -->
             <div id="tab-trails" class="tab-content hidden space-y-4">
                 <div class="space-y-1.5">
-                    <label class="block text-xs text-slate-300">Режим траекторий</label>
+                    <label class="block text-xs text-slate-300">Отслеживаемые траектории</label>
                     <select id="select-trail-mode" class="w-full rounded-xl bg-slate-900/95 border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400">
                         <option value="off">Выкл</option>
                         <option value="pin1" selected>1 штифт зелёного сателлита</option>
-                        <option value="pins3">3 штифта (1 чаша)</option>
-                        <option value="pins9">Мандала (все 9 штифтов)</option>
+                        <option value="pins3">3 штифта одной чаши</option>
+                        <option value="pins9">Все 9 штифтов (мандала)</option>
                         <option value="tooth">Эпициклоида зуба</option>
                     </select>
                 </div>
 
                 <div class="space-y-1.5">
                     <div class="flex justify-between text-xs">
-                        <span class="text-slate-300">Длина следа (точек)</span>
+                        <span class="text-slate-300">Длина хвоста (точек)</span>
                         <span id="val-trail-len" class="font-mono-tech text-emerald-300 font-semibold">1800</span>
                     </div>
                     <input id="slider-trail-len" type="range" min="200" max="4000" step="100" value="1800">
@@ -326,16 +316,16 @@
             <div id="tab-colors" class="tab-content hidden space-y-4">
                 <div class="grid grid-cols-2 gap-2">
                     <button data-preset="cad" class="preset-btn py-2 px-2 rounded-xl bg-white/10 hover:bg-sky-500/30 border border-white/10 text-xs font-medium transition">CAD-модель</button>
-                    <button data-preset="print3d" class="preset-btn py-2 px-2 rounded-xl bg-white/10 hover:bg-emerald-500/30 border border-white/10 text-xs font-medium transition">3D-печать (ABS)</button>
+                    <button data-preset="print3d" class="preset-btn py-2 px-2 rounded-xl bg-white/10 hover:bg-emerald-500/30 border border-white/10 text-xs font-medium transition">3D-печать</button>
                     <button data-preset="metal" class="preset-btn py-2 px-2 rounded-xl bg-white/10 hover:bg-amber-500/30 border border-white/10 text-xs font-medium transition">Металл</button>
                     <button data-preset="neon" class="preset-btn py-2 px-2 rounded-xl bg-white/10 hover:bg-fuchsia-500/30 border border-white/10 text-xs font-medium transition">Неон</button>
                 </div>
 
                 <div class="space-y-2.5 pt-2 border-t border-white/10 text-xs">
                     <div class="flex items-center justify-between"><span>Синий корпус-трилистник</span><input type="color" id="col-carrier" value="#1464b8"></div>
-                    <div class="flex items-center justify-between"><span>Тёмно-синий венец</span><input type="color" id="col-ring1" value="#0a3b75"></div>
-                    <div class="flex items-center justify-between"><span>Зелёные шестерни</span><input type="color" id="col-green" value="#5fb318"></div>
-                    <div class="flex items-center justify-between"><span>Оранжевые суб-водила</span><input type="color" id="col-orange" value="#c96a12"></div>
+                    <div class="flex items-center justify-between"><span>Внешнее тёмно-синее кольцо</span><input type="color" id="col-ring1" value="#0a3b75"></div>
+                    <div class="flex items-center justify-between"><span>Зелёные сателлиты и солнце</span><input type="color" id="col-green" value="#5fb318"></div>
+                    <div class="flex items-center justify-between"><span>Оранжевые водила</span><input type="color" id="col-orange" value="#d96b12"></div>
                     <div class="flex items-center justify-between"><span>Фиолетовая ступень</span><input type="color" id="col-purple" value="#b814b8"></div>
                     <div class="flex items-center justify-between"><span>Красная ступень</span><input type="color" id="col-red" value="#b81212"></div>
                     <div class="flex items-center justify-between"><span>Валы и трубка</span><input type="color" id="col-pins" value="#181818"></div>
@@ -344,31 +334,30 @@
         </div>
     </aside>
 
-    <!-- НИЖНЯЯ ПАНЕЛЬ БЫСТРЫХ РАКУРСОВ КАМЕРЫ -->
+    <!-- НИЖНЯЯ ПАНЕЛЬ БЫСТРЫХ РАКУРСОВ -->
     <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-2xl p-1.5 flex items-center gap-1 max-w-[calc(100vw-24px)] overflow-x-auto">
         <button data-cam="iso" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/15 transition whitespace-nowrap">Изометрия</button>
         <button data-cam="front" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/15 transition whitespace-nowrap">Спереди</button>
+        <button data-cam="closeup" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-300 hover:bg-amber-500/20 transition whitespace-nowrap">Крупно: водило и зубья</button>
         <button data-cam="back" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-500/20 transition whitespace-nowrap">Сзади (трубка)</button>
         <button data-cam="side" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/15 transition whitespace-nowrap">Сбоку (разрез)</button>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО ИНСТРУКЦИИ WEBXR (ДЛЯ ПК БЕЗ ШЛЕМА) -->
+    <!-- МОДАЛЬНОЕ ОКНО WEBXR -->
     <div id="xr-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-panel rounded-2xl max-w-md w-full p-5 space-y-3 border-indigo-400/40">
             <div class="flex items-center justify-between">
                 <h2 class="text-base font-bold text-white flex items-center gap-2"><span>🥽</span> Запуск в Meta Quest 3S</h2>
                 <button id="xr-modal-close" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
             </div>
-            <p id="xr-modal-msg" class="text-xs text-slate-300 leading-relaxed">
-                WebXR-сессия недоступна в текущем браузере на ПК. Чтобы открыть 3D-редуктор в VR или цветном MR Passthrough на <b>Meta Quest 3S</b>:
+            <p class="text-xs text-slate-300 leading-relaxed">
+                WebXR-сессия недоступна в этом браузере на ПК. Откройте страницу по <b>HTTPS</b> в <b>Meta Quest Browser</b> на шлеме <b>Meta Quest 3S</b> и нажмите <b>VR (Quest 3S)</b> или <b>MR Passthrough</b>.
             </p>
-            <ol class="text-xs text-slate-200 space-y-1.5 list-decimal list-inside bg-black/30 p-3 rounded-xl border border-white/10">
-                <li>Разместите этот HTML-файл на <b>HTTPS</b> (например, GitHub Pages, Netlify или локальный HTTPS-сервер).</li>
-                <li>Откройте ссылку во встроенном браузере <b>Meta Quest Browser</b> на шлеме (или подключите шлем по <b>Quest Link</b>).</li>
-                <li>Нажмите <b>VR (Quest 3S)</b> или <b>MR Passthrough</b> — модель появится перед вами в масштабе 38 см.</li>
-            </ol>
-            <div class="text-[11px] text-slate-400">
-                Управление контроллерами Touch Plus: <b>Grip/Trigger</b> — взять и вертеть, <b>Левый стик</b> — разборка/скорость, <b>Правый стик</b> — масштаб/поворот, <b>A/X</b> — FEA, <b>B/Y</b> — Пауза.
+            <div class="text-[11px] text-slate-300 bg-black/30 p-3 rounded-xl border border-white/10 space-y-1">
+                <div>• <b>Grip / Trigger:</b> взять и вертеть редуктор в руках</div>
+                <div>• <b>Левый стик:</b> разнесённый вид (Exploded) и скорость</div>
+                <div>• <b>Правый стик:</b> масштаб и поворот</div>
+                <div>• <b>Кнопки A / B:</b> переключение FEA и Пауза</div>
             </div>
             <button id="xr-modal-ok" class="w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-xs transition">Понятно</button>
         </div>
@@ -379,17 +368,22 @@
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
         // =========================================================================
-        // 1. СЦЕНА, КАМЕРА, РЕНДЕРЕР (С ПОДДЕРЖКОЙ WEBXR)
+        // 1. ИНИЦИАЛИЗАЦИЯ СЦЕНЫ, КАМЕРЫ, WEBXR-РЕНДЕРЕРА И ОСВЕЩЕНИЯ
         // =========================================================================
         const container = document.getElementById('canvas-container');
+        const desktopBgColor = new THREE.Color('#141923');
+
         const scene = new THREE.Scene();
-        const desktopBgColor = new THREE.Color('#1a202c');
         scene.background = desktopBgColor.clone();
 
-        const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 300);
-        camera.position.set(16, 11, 22);
+        const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 500);
+        camera.position.set(14, 9.5, 20);
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            powerPreference: 'high-performance'
+        });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.shadowMap.enabled = true;
@@ -403,148 +397,153 @@
         controls.enableDamping = true;
         controls.dampingFactor = 0.07;
         controls.minDistance = 4;
-        controls.maxDistance = 65;
+        controls.maxDistance = 80;
 
-        // Студийное освещение
-        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.9);
+        // Студийное освещение (чёткие блики на фасках 45°)
+        const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.9);
         scene.add(hemiLight);
 
         const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.45);
-        dirLight1.position.set(14, 18, 20);
+        dirLight1.position.set(16, 22, 24);
         dirLight1.castShadow = true;
-        dirLight1.shadow.mapSize.set(2048, 2048);
+        dirLight1.shadow.mapSize.width = 2048;
+        dirLight1.shadow.mapSize.height = 2048;
         dirLight1.shadow.camera.near = 2;
-        dirLight1.shadow.camera.far = 70;
-        const d = 16;
-        dirLight1.shadow.camera.left = -d;
-        dirLight1.shadow.camera.right = d;
-        dirLight1.shadow.camera.top = d;
-        dirLight1.shadow.camera.bottom = -d;
+        dirLight1.shadow.camera.far = 80;
+        const shadowExtent = 16;
+        dirLight1.shadow.camera.left = -shadowExtent;
+        dirLight1.shadow.camera.right = shadowExtent;
+        dirLight1.shadow.camera.top = shadowExtent;
+        dirLight1.shadow.camera.bottom = -shadowExtent;
         dirLight1.shadow.bias = -0.0005;
         scene.add(dirLight1);
 
-        const dirLight2 = new THREE.DirectionalLight(0xc7d2fe, 0.65);
-        dirLight2.position.set(-16, -8, -18);
+        const dirLight2 = new THREE.DirectionalLight(0xbae6fd, 0.7);
+        dirLight2.position.set(-18, -10, -20);
         scene.add(dirLight2);
 
-        // Тонкая сетка пола (скрывается в MR Passthrough)
-        const gridHelper = new THREE.GridHelper(48, 32, 0x38bdf8, 0x2d3748);
-        gridHelper.position.y = -11.5;
+        const rimLight = new THREE.DirectionalLight(0xffffff, 0.55);
+        rimLight.position.set(0, 18, -22);
+        scene.add(rimLight);
+
+        const gridHelper = new THREE.GridHelper(48, 32, 0x38bdf8, 0x263244);
+        gridHelper.position.y = -10.5;
         gridHelper.material.transparent = true;
-        gridHelper.material.opacity = 0.35;
+        gridHelper.material.opacity = 0.45;
         scene.add(gridHelper);
 
         // =========================================================================
-        // 2. SOLIDWORKS FEA GPU-ШЕЙДЕР (DYNAMIC VON MISES STRESS MAP)
+        // 2. МАТЕРИАЛЫ И GPU-ШЕЙДЕР SOLIDWORKS FEA (VON MISES)
         // =========================================================================
         const HOTSPOT_COUNT = 12;
         const feaUniforms = {
             uFeaEnabled:  { value: 0.0 },
             uFeaDiscrete: { value: 1.0 },
-            uLoadFactor:  { value: 0.5 }, // 0..1+ относительно предела текучести
-            uHotspots:    { value: Array.from({ length: HOTSPOT_COUNT }, () => new THREE.Vector3()) },
-            uHotspotRad:  { value: 1.35 }
+            uLoadFactor:  { value: 0.96 },
+            uHotspotRad:  { value: 1.25 },
+            uHotspots:    { value: Array.from({ length: HOTSPOT_COUNT }, () => new THREE.Vector3()) }
         };
 
         /**
-         * Патчит MeshStandardMaterial для динамической отрисовки карты напряжений
-         * SolidWorks von Mises с сохранением PBR-освещения и теней.
+         * Внедряет динамическую карту напряжений von Mises (SolidWorks FEA)
+         * в стандартный PBR-шейдер Three.js.
          */
-        function patchMaterialForFEA(mat) {
+        function attachFEAShader(mat) {
+            mat.customProgramCacheKey = () => 'sw-fea-vonmises-v1';
             mat.onBeforeCompile = (shader) => {
                 shader.uniforms.uFeaEnabled  = feaUniforms.uFeaEnabled;
                 shader.uniforms.uFeaDiscrete = feaUniforms.uFeaDiscrete;
                 shader.uniforms.uLoadFactor  = feaUniforms.uLoadFactor;
-                shader.uniforms.uHotspots    = feaUniforms.uHotspots;
                 shader.uniforms.uHotspotRad  = feaUniforms.uHotspotRad;
+                shader.uniforms.uHotspots    = feaUniforms.uHotspots;
 
                 shader.vertexShader = shader.vertexShader
-                    .replace('#include <common>', `
-                        #include <common>
-                        varying vec3 vWorldPosFEA;
-                    `)
-                    .replace('#include <worldpos_vertex>', `
-                        #include <worldpos_vertex>
-                        vec4 wpFEA = vec4(transformed, 1.0);
-                        #ifdef USE_INSTANCING
-                            wpFEA = instanceMatrix * wpFEA;
-                        #endif
-                        wpFEA = modelMatrix * wpFEA;
-                        vWorldPosFEA = wpFEA.xyz;
-                    `);
+                    .replace(
+                        '#include <common>',
+                        `#include <common>
+                        varying vec3 vFeaWorldPos;`
+                    )
+                    .replace(
+                        '#include <project_vertex>',
+                        `#include <project_vertex>
+                        vFeaWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`
+                    );
 
                 shader.fragmentShader = shader.fragmentShader
-                    .replace('#include <common>', `
-                        #include <common>
+                    .replace(
+                        '#include <common>',
+                        `#include <common>
+                        varying vec3 vFeaWorldPos;
                         uniform float uFeaEnabled;
                         uniform float uFeaDiscrete;
                         uniform float uLoadFactor;
-                        uniform vec3 uHotspots[${HOTSPOT_COUNT}];
                         uniform float uHotspotRad;
-                        varying vec3 vWorldPosFEA;
+                        uniform vec3 uHotspots[${HOTSPOT_COUNT}];
 
-                        // Аутентичная палитра SolidWorks Simulation (Blue -> Cyan -> Green -> Yellow -> Red)
-                        vec3 solidworksPalette(float t) {
+                        vec3 swVonMisesColor(float t) {
                             t = clamp(t, 0.0, 1.0);
                             if (uFeaDiscrete > 0.5) {
                                 t = floor(t * 11.999) / 11.0;
                             }
-                            vec3 c0 = vec3(0.0, 0.04, 0.92);  // Deep Blue
-                            vec3 c1 = vec3(0.0, 0.82, 1.0);   // Cyan
-                            vec3 c2 = vec3(0.0, 0.95, 0.25);  // Green
-                            vec3 c3 = vec3(1.0, 0.95, 0.0);   // Yellow
-                            vec3 c4 = vec3(1.0, 0.05, 0.0);   // Red
+                            vec3 c0 = vec3(0.0, 0.0, 1.0);
+                            vec3 c1 = vec3(0.0, 0.67, 1.0);
+                            vec3 c2 = vec3(0.0, 1.0, 0.33);
+                            vec3 c3 = vec3(1.0, 1.0, 0.0);
+                            vec3 c4 = vec3(1.0, 0.0, 0.0);
                             if (t < 0.25) return mix(c0, c1, t / 0.25);
                             if (t < 0.50) return mix(c1, c2, (t - 0.25) / 0.25);
                             if (t < 0.75) return mix(c2, c3, (t - 0.50) / 0.25);
                             return mix(c3, c4, (t - 0.75) / 0.25);
-                        }
-                    `)
-                    .replace('#include <color_fragment>', `
-                        #include <color_fragment>
+                        }`
+                    )
+                    .replace(
+                        '#include <color_fragment>',
+                        `#include <color_fragment>
                         if (uFeaEnabled > 0.5) {
-                            float stress = 0.06;
+                            float stress = 0.06 * uLoadFactor;
+                            float rInv = 1.0 / max(uHotspotRad, 0.0001);
                             for (int i = 0; i < ${HOTSPOT_COUNT}; i++) {
-                                float dist = distance(vWorldPosFEA, uHotspots[i]);
-                                float contrib = exp(-(dist * dist) / (uHotspotRad * uHotspotRad));
-                                stress = max(stress, contrib);
+                                float d = length(vFeaWorldPos - uHotspots[i]) * rInv;
+                                stress += exp(-d * d * 1.45) * 0.92 * uLoadFactor;
                             }
-                            float finalStress = clamp(stress * (0.35 + 0.85 * uLoadFactor), 0.0, 1.0);
-                            diffuseColor.rgb = solidworksPalette(finalStress);
-                        }
-                    `);
+                            diffuseColor.rgb = swVonMisesColor(stress);
+                        }`
+                    );
             };
-            mat.customProgramCacheKey = () => 'solidworks-fea-pbr-v1';
             return mat;
         }
 
         const materials = {
-            carrier: patchMaterialForFEA(new THREE.MeshStandardMaterial({ color: '#1464b8', roughness: 0.35, metalness: 0.12 })),
-            ring1:   patchMaterialForFEA(new THREE.MeshStandardMaterial({ color: '#0a3b75', roughness: 0.38, metalness: 0.15 })),
-            green:   patchMaterialForFEA(new THREE.MeshStandardMaterial({ color: '#5fb318', roughness: 0.35, metalness: 0.10 })),
-            orange:  patchMaterialForFEA(new THREE.MeshStandardMaterial({ color: '#c96a12', roughness: 0.38, metalness: 0.18 })),
-            purple:  patchMaterialForFEA(new THREE.MeshStandardMaterial({ color: '#b814b8', roughness: 0.35, metalness: 0.12 })),
-            red:     patchMaterialForFEA(new THREE.MeshStandardMaterial({ color: '#b81212', roughness: 0.35, metalness: 0.15 })),
-            pins:    patchMaterialForFEA(new THREE.MeshStandardMaterial({ color: '#181818', roughness: 0.40, metalness: 0.55 })),
-            steel:   patchMaterialForFEA(new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.20, metalness: 0.85 }))
+            carrier: attachFEAShader(new THREE.MeshStandardMaterial({ color: '#1464b8', roughness: 0.30, metalness: 0.14 })),
+            ring1:   attachFEAShader(new THREE.MeshStandardMaterial({ color: '#0a3b75', roughness: 0.32, metalness: 0.15 })),
+            green:   attachFEAShader(new THREE.MeshStandardMaterial({ color: '#5fb318', roughness: 0.30, metalness: 0.12 })),
+            orange:  attachFEAShader(new THREE.MeshStandardMaterial({ color: '#d96b12', roughness: 0.32, metalness: 0.16 })),
+            purple:  attachFEAShader(new THREE.MeshStandardMaterial({ color: '#b814b8', roughness: 0.30, metalness: 0.14 })),
+            red:     attachFEAShader(new THREE.MeshStandardMaterial({ color: '#b81212', roughness: 0.30, metalness: 0.15 })),
+            pins:    new THREE.MeshStandardMaterial({ color: '#181818', roughness: 0.38, metalness: 0.55 }),
+            steel:   new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.20, metalness: 0.88 }),
+            shield:  new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.45, metalness: 0.65 })
         };
 
+        const wireframeMeshes = [];
         const feaWireMaterial = new THREE.MeshBasicMaterial({
             color: 0x0f172a,
             wireframe: true,
             transparent: true,
-            opacity: 0.32
+            opacity: 0.35
         });
-        const wireframeMeshes = [];
 
-        function makePartMesh(geo, mat, addWire = true) {
+        /**
+         * Создаёт меш детали с тенями и опциональной сеткой КЭ (SolidWorks Wireframe).
+         */
+        function makePartMesh(geo, mat, withWire = true) {
             const mesh = new THREE.Mesh(geo, mat);
             mesh.castShadow = true;
             mesh.receiveShadow = true;
-            if (addWire) {
+            if (withWire) {
                 const wire = new THREE.Mesh(geo, feaWireMaterial);
-                wire.visible = false;
                 wire.scale.setScalar(1.002);
+                wire.visible = false;
                 mesh.add(wire);
                 wireframeMeshes.push(wire);
             }
@@ -552,114 +551,361 @@
         }
 
         // =========================================================================
-        // 3. ПРОЦЕДУРНАЯ ГЕНЕРАЦИЯ ШЕСТЕРЁН И ДЕТАЛЕЙ (ТОЧНЫЙ МАСШТАБ CAD)
+        // 3. ПРОЦЕДУРНЫЙ ГЕНЕРАТОР ЭВОЛЬВЕНТНЫХ ШЕСТЕРЁН (MONOLITHIC EXTRUDE + 45° ФАСКА)
         // =========================================================================
-        function createExternalGearGeo(teeth, mod, thickness, boreRadius = 0.25) {
-            const pitchR = (teeth * mod) / 2;
-            const outerR = pitchR + 0.85 * mod;
-            const rootR  = Math.max(boreRadius + 0.1, pitchR - 1.15 * mod);
-            const step   = (Math.PI * 2) / teeth;
 
-            const shape = new THREE.Shape();
+        /**
+         * Создаёт внешнюю эвольвентную шестерню (угол зацепления 20°) с монолитной экструзией
+         * и аккуратной пропорциональной CAD-фаской 45°.
+         * Зуб #0 центрирован строго на угле 0 рад.
+         */
+        function createChamferedInvoluteGear({ teeth, mod, thickness, boreRadius = 0.24 }) {
+            const alpha = (20 * Math.PI) / 180;
+            const invAlpha = Math.tan(alpha) - alpha;
+            const r_p = (mod * teeth) / 2;
+            const r_b = r_p * Math.cos(alpha);
+            const r_a = r_p + 0.95 * mod;
+            const r_f = Math.max(boreRadius + 0.08, r_p - 1.20 * mod);
+            const r_start = Math.max(r_f, r_b);
+
+            const phi_p = (Math.PI / (2 * teeth)) * 0.95;
+            const step = (Math.PI * 2) / teeth;
+            const pts = [];
+            const flankSteps = 4;
+
+            const getHalfAngle = (r) => {
+                const cosA = Math.min(1, r_b / r);
+                const a = Math.acos(cosA);
+                const invA = Math.tan(a) - a;
+                return Math.max(0.002, phi_p + invAlpha - invA);
+            };
+
             for (let i = 0; i < teeth; i++) {
-                const a = i * step;
-                const a1 = a - 0.34 * step, a2 = a - 0.16 * step;
-                const a3 = a + 0.16 * step, a4 = a + 0.34 * step;
-                const x1 = Math.cos(a1) * rootR,  y1 = Math.sin(a1) * rootR;
-                const x2 = Math.cos(a2) * outerR, y2 = Math.sin(a2) * outerR;
-                const x3 = Math.cos(a3) * outerR, y3 = Math.sin(a3) * outerR;
-                const x4 = Math.cos(a4) * rootR,  y4 = Math.sin(a4) * rootR;
-                if (i === 0) shape.moveTo(x1, y1);
-                else shape.lineTo(x1, y1);
-                shape.lineTo(x2, y2);
-                shape.lineTo(x3, y3);
-                shape.lineTo(x4, y4);
-            }
-            shape.closePath();
+                const base = i * step;
 
+                // Правая галтель у основания
+                const thStart = getHalfAngle(r_start);
+                const rootAngleR = base - Math.min(step * 0.44, thStart + (0.18 * mod) / r_f);
+                pts.push(new THREE.Vector2(Math.cos(rootAngleR) * r_f, Math.sin(rootAngleR) * r_f));
+
+                // Правая эвольвентная сторона (r_start -> r_a)
+                for (let k = 0; k <= flankSteps; k++) {
+                    const r = r_start + ((r_a - r_start) * k) / flankSteps;
+                    const a = base - getHalfAngle(r);
+                    pts.push(new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r));
+                }
+
+                // Левая эвольвентная сторона (r_a -> r_start)
+                for (let k = flankSteps; k >= 0; k--) {
+                    const r = r_start + ((r_a - r_start) * k) / flankSteps;
+                    const a = base + getHalfAngle(r);
+                    pts.push(new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r));
+                }
+
+                // Левая галтель у основания
+                const rootAngleL = base + Math.min(step * 0.44, thStart + (0.18 * mod) / r_f);
+                pts.push(new THREE.Vector2(Math.cos(rootAngleL) * r_f, Math.sin(rootAngleL) * r_f));
+            }
+
+            // Внешний контур должен быть CCW (против часовой стрелки)
+            if (THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
+
+            const shape = new THREE.Shape(pts);
+
+            // Центральное отверстие (CW)
             if (boreRadius > 0.05) {
-                const hole = new THREE.Path();
-                hole.absarc(0, 0, boreRadius, 0, Math.PI * 2, true);
-                shape.holes.push(hole);
+                const holePts = [];
+                const segs = 32;
+                for (let i = 0; i < segs; i++) {
+                    const a = -(i / segs) * Math.PI * 2;
+                    holePts.push(new THREE.Vector2(Math.cos(a) * boreRadius, Math.sin(a) * boreRadius));
+                }
+                if (!THREE.ShapeUtils.isClockWise(holePts)) holePts.reverse();
+                shape.holes.push(new THREE.Path(holePts));
             }
 
-            const bevel = Math.min(0.045, mod * 0.22);
+            const bevelT = 0.12 * mod;
+            const bevelS = 0.08 * mod;
+            const depth = Math.max(0.05, thickness - 2 * bevelT);
+
             const geo = new THREE.ExtrudeGeometry(shape, {
-                depth: Math.max(0.08, thickness - bevel * 2),
+                depth,
                 bevelEnabled: true,
-                bevelThickness: bevel,
-                bevelSize: bevel * 0.75,
-                bevelSegments: 2,
+                bevelThickness: bevelT,
+                bevelSize: bevelS,
+                bevelSegments: 1,
+                curveSegments: 12
+            });
+            geo.translate(0, 0, -depth / 2);
+            return geo;
+        }
+
+        /**
+         * Создаёт монолитную коронную шестерню с внутренними эвольвентными зубьями (угол зацепления 20°).
+         * Впадина #0 центрирована строго на угле 0 рад (для идеального зацепления с внешним зубом на 0 рад).
+         * Зуб широкий у основания R_f и имеет чёткую плоскую вершину на R_a (без заострений и отрывов).
+         */
+        function createChamferedInternalRing({ teeth, mod, outerRadius, thickness }) {
+            const alpha = (20 * Math.PI) / 180;
+            const invAlpha = Math.tan(alpha) - alpha;
+            const r_p = (mod * teeth) / 2;
+            const r_b = r_p * Math.cos(alpha);
+            const r_a = Math.max(r_b + 0.05 * mod, r_p - 0.85 * mod); // вершина зуба (ближе к центру)
+            const r_f = r_p + 1.20 * mod;                             // впадина (дальше от центра)
+
+            const phi_p = (Math.PI / (2 * teeth)) * 0.94;
+            const step = (Math.PI * 2) / teeth;
+            const flankSteps = 4;
+
+            const getToothHalfAngle = (r) => {
+                const cosA = Math.min(1, r_b / r);
+                const a = Math.acos(cosA);
+                const invA = Math.tan(a) - a;
+                return Math.max(0.002, phi_p + (invA - invAlpha));
+            };
+
+            // Внешний контур кольца (CCW)
+            const outerPts = [];
+            const outerSegs = 96;
+            for (let i = 0; i < outerSegs; i++) {
+                const a = (i / outerSegs) * Math.PI * 2;
+                outerPts.push(new THREE.Vector2(Math.cos(a) * outerRadius, Math.sin(a) * outerRadius));
+            }
+            if (THREE.ShapeUtils.isClockWise(outerPts)) outerPts.reverse();
+            const shape = new THREE.Shape(outerPts);
+
+            // Внутренний зубчатый контур (отверстие, строго CW)
+            const holePts = [];
+            for (let i = 0; i < teeth; i++) {
+                // Зуб #i центрирован на (i + 0.5) * step, чтобы на угле 0 рад была ровно впадина
+                const theta_i = (i + 0.5) * step;
+
+                // 1) Правая сторона зуба: от основания R_f к вершине R_a
+                for (let k = 0; k <= flankSteps; k++) {
+                    const r = r_f + ((r_a - r_f) * k) / flankSteps;
+                    const a = theta_i - getToothHalfAngle(r);
+                    holePts.push(new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r));
+                }
+
+                // 2) Плоская вершина зуба на R_a (промежуточная точка по центру вершины)
+                holePts.push(new THREE.Vector2(Math.cos(theta_i) * r_a, Math.sin(theta_i) * r_a));
+
+                // 3) Левая сторона зуба: от вершины R_a к основанию R_f
+                for (let k = 0; k <= flankSteps; k++) {
+                    const r = r_a + ((r_f - r_a) * k) / flankSteps;
+                    const a = theta_i + getToothHalfAngle(r);
+                    holePts.push(new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r));
+                }
+
+                // 4) Дуга впадины на R_f до следующего зуба
+                const valleyMid = (i + 1) * step;
+                holePts.push(new THREE.Vector2(Math.cos(valleyMid) * r_f, Math.sin(valleyMid) * r_f));
+            }
+
+            // Отверстие MUST быть по часовой стрелке (CW)
+            if (!THREE.ShapeUtils.isClockWise(holePts)) holePts.reverse();
+            shape.holes.push(new THREE.Path(holePts));
+
+            const bevelT = 0.12 * mod;
+            const bevelS = 0.08 * mod;
+            const depth = Math.max(0.05, thickness - 2 * bevelT);
+
+            const geo = new THREE.ExtrudeGeometry(shape, {
+                depth,
+                bevelEnabled: true,
+                bevelThickness: bevelT,
+                bevelSize: bevelS,
+                bevelSegments: 1,
                 curveSegments: 16
             });
-            geo.translate(0, 0, -(thickness - bevel * 2) / 2);
+            geo.translate(0, 0, -depth / 2);
             return geo;
         }
 
-        function createInternalGearGeo(teeth, mod, outerRadius, thickness) {
-            const pitchR = (teeth * mod) / 2;
-            const tipR   = pitchR - 0.85 * mod;
-            const rootR  = pitchR + 1.15 * mod;
-            const step   = (Math.PI * 2) / teeth;
+        /**
+         * Универсальный лофтер 4-сечений (используется для оранжевых водил, подшипников, трубки и стенки корпуса).
+         */
+        function buildLoftedRingGeometry(outerFull, outerChamf, innerFull, innerChamf, thickness, chamfer) {
+            const halfT = thickness / 2;
+            const ch = Math.min(chamfer, halfT * 0.42);
+            const z0 = -halfT;
+            const z1 = -halfT + ch;
+            const z2 =  halfT - ch;
+            const z3 =  halfT;
 
-            const shape = new THREE.Shape();
-            shape.absarc(0, 0, outerRadius, 0, Math.PI * 2, false);
+            const positions = [];
+            const normals = [];
 
-            const hole = new THREE.Path();
-            for (let i = 0; i < teeth; i++) {
-                const a = (i + 0.5) * step; // Впадина #0 ровно на 0 рад
-                const a1 = a - 0.34 * step, a2 = a - 0.16 * step;
-                const a3 = a + 0.16 * step, a4 = a + 0.34 * step;
-                const x1 = Math.cos(a1) * rootR, y1 = Math.sin(a1) * rootR;
-                const x2 = Math.cos(a2) * tipR,  y2 = Math.sin(a2) * tipR;
-                const x3 = Math.cos(a3) * tipR,  y3 = Math.sin(a3) * tipR;
-                const x4 = Math.cos(a4) * rootR, y4 = Math.sin(a4) * rootR;
-                if (i === 0) hole.moveTo(x1, y1);
-                else hole.lineTo(x1, y1);
-                hole.lineTo(x2, y2);
-                hole.lineTo(x3, y3);
-                hole.lineTo(x4, y4);
+            const pushTri = (ax, ay, az, bx, by, bz, cx, cy, cz, nx, ny, nz) => {
+                positions.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+                normals.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+            };
+
+            const pushQuadFlat = (a, b, c, d) => {
+                // a, b на одном Z-кольце; c, d на следующем Z-кольце (обход CCW снаружи)
+                const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z;
+                const vx = d.x - a.x, vy = d.y - a.y, vz = d.z - a.z;
+                let nx = uy * vz - uz * vy;
+                let ny = uz * vx - ux * vz;
+                let nz = ux * vy - uy * vx;
+                const len = Math.hypot(nx, ny, nz) || 1;
+                nx /= len; ny /= len; nz /= len;
+                pushTri(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, nx, ny, nz);
+                pushTri(a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z, nx, ny, nz);
+            };
+
+            // 1) Боковые ленты внешнего контура (3 ленты: задняя фаска, зубья, передняя фаска)
+            const N = outerFull.length;
+            const addOuterStrip = (ringA, zA, ringB, zB) => {
+                for (let i = 0; i < N; i++) {
+                    const j = (i + 1) % N;
+                    const p0 = { x: ringA[i].x, y: ringA[i].y, z: zA };
+                    const p1 = { x: ringA[j].x, y: ringA[j].y, z: zA };
+                    const p2 = { x: ringB[j].x, y: ringB[j].y, z: zB };
+                    const p3 = { x: ringB[i].x, y: ringB[i].y, z: zB };
+                    pushQuadFlat(p0, p1, p2, p3);
+                }
+            };
+            addOuterStrip(outerChamf, z0, outerFull,  z1);
+            addOuterStrip(outerFull,  z1, outerFull,  z2);
+            addOuterStrip(outerFull,  z2, outerChamf, z3);
+
+            // 2) Боковые ленты внутреннего контура (обход обратный, чтобы нормали смотрели внутрь отверстия)
+            const M = innerFull.length;
+            const addInnerStrip = (ringA, zA, ringB, zB) => {
+                for (let i = 0; i < M; i++) {
+                    const j = (i + 1) % M;
+                    const p0 = { x: ringA[j].x, y: ringA[j].y, z: zA };
+                    const p1 = { x: ringA[i].x, y: ringA[i].y, z: zA };
+                    const p2 = { x: ringB[i].x, y: ringB[i].y, z: zB };
+                    const p3 = { x: ringB[j].x, y: ringB[j].y, z: zB };
+                    pushQuadFlat(p0, p1, p2, p3);
+                }
+            };
+            addInnerStrip(innerChamf, z0, innerFull,  z1);
+            addInnerStrip(innerFull,  z1, innerFull,  z2);
+            addInnerStrip(innerFull,  z2, innerChamf, z3);
+
+            // 3) Передний (z3) и задний (z0) торцы через ShapeUtils.triangulateShape
+            const outerV2 = outerChamf.map(p => new THREE.Vector2(p.x, p.y));
+            const innerV2 = innerChamf.map(p => new THREE.Vector2(p.x, p.y)).reverse();
+            const faces = THREE.ShapeUtils.triangulateShape(outerV2, [innerV2]);
+            const allV2 = [...outerV2, ...innerV2];
+
+            for (const [ia, ib, ic] of faces) {
+                const a = allV2[ia], b = allV2[ib], c = allV2[ic];
+                // Передний торец (+Z)
+                pushTri(a.x, a.y, z3, b.x, b.y, z3, c.x, c.y, z3, 0, 0, 1);
+                // Задний торец (-Z, обратный порядок вершин)
+                pushTri(a.x, a.y, z0, c.x, c.y, z0, b.x, b.y, z0, 0, 0, -1);
             }
-            hole.closePath();
-            shape.holes.push(hole);
 
-            const bevel = Math.min(0.05, mod * 0.22);
-            const geo = new THREE.ExtrudeGeometry(shape, {
-                depth: Math.max(0.08, thickness - bevel * 2),
-                bevelEnabled: true,
-                bevelThickness: bevel,
-                bevelSize: bevel * 0.7,
-                bevelSegments: 2,
-                curveSegments: 48
-            });
-            geo.translate(0, 0, -(thickness - bevel * 2) / 2);
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
             return geo;
         }
 
-        function createBearing(innerR, outerR, width) {
+        function sampleCircle(radius, segments) {
+            const pts = [];
+            for (let i = 0; i < segments; i++) {
+                const a = (i / segments) * Math.PI * 2;
+                pts.push({ x: Math.cos(a) * radius, y: Math.sin(a) * radius });
+            }
+            return pts;
+        }
+
+        /**
+         * Создаёт ОРИГИНАЛЬНОЕ оранжевое водило (Y-пластина с плавными вогнутыми дугами,
+         * концентрическими круглыми ушками вокруг 3 подшипников и чёткими 45° фасками).
+         */
+        function createOriginalOrangeCarrierGeo(rOrbit, bossRadius, centerBore, thickness, chamfer = 0.06) {
+            const angles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
+            const ptsPerArc = 24;
+
+            // Строит плавный контур паука: 3 круглых ушка + плавные вогнутые перемычки
+            const sampleSpiderContour = (inset) => {
+                const R_boss = bossRadius - inset;
+                const pts = [];
+                // Для каждого из 3 лучей: внешняя дуга ушка, затем вогнутая дуга к следующему ушку
+                for (let k = 0; k < 3; k++) {
+                    const a0 = angles[k];
+                    const cx = Math.cos(a0) * rOrbit;
+                    const cy = Math.sin(a0) * rOrbit;
+                    // Дуга ушка от a0 - 65° до a0 + 65°
+                    const arcHalf = (64 * Math.PI) / 180;
+                    for (let i = 0; i <= ptsPerArc; i++) {
+                        const a = a0 - arcHalf + (2 * arcHalf * i) / ptsPerArc;
+                        pts.push({ x: cx + Math.cos(a) * R_boss, y: cy + Math.sin(a) * R_boss });
+                    }
+                    // Плавная вогнутая перемычка (квадратичная Безье) к следующему ушку
+                    const aNext = angles[(k + 1) % 3];
+                    const nx = Math.cos(aNext) * rOrbit;
+                    const ny = Math.sin(aNext) * rOrbit;
+                    const pStart = { x: cx + Math.cos(a0 + arcHalf) * R_boss, y: cy + Math.sin(a0 + arcHalf) * R_boss };
+                    const pEnd   = { x: nx + Math.cos(aNext - arcHalf) * R_boss, y: ny + Math.sin(aNext - arcHalf) * R_boss };
+                    const midA = a0 + Math.PI / 3;
+                    const waistR = Math.max(centerBore + 0.28, rOrbit * 0.56 - inset * 0.7);
+                    const pCtrl  = { x: Math.cos(midA) * waistR, y: Math.sin(midA) * waistR };
+
+                    for (let i = 1; i < 12; i++) {
+                        const t = i / 12;
+                        const u = 1 - t;
+                        pts.push({
+                            x: u * u * pStart.x + 2 * u * t * pCtrl.x + t * t * pEnd.x,
+                            y: u * u * pStart.y + 2 * u * t * pCtrl.y + t * t * pEnd.y
+                        });
+                    }
+                }
+                return pts;
+            };
+
+            const outerFull  = sampleSpiderContour(0);
+            const outerChamf = sampleSpiderContour(chamfer);
+            const innerFull  = sampleCircle(centerBore, 32);
+            const innerChamf = sampleCircle(centerBore + chamfer * 0.65, 32);
+
+            // Собираем базовую пластину с центральным отверстием
+            // (3 посадочных гнезда под подшипники оформлены стальными подшипниками заподлицо)
+            return buildLoftedRingGeometry(outerFull, outerChamf, innerFull, innerChamf, thickness, chamfer);
+        }
+
+        /**
+         * Создаёт детализированный 3D стальной шарикоподшипник (наружная обойма, внутренняя обойма,
+         * тёмный металлический пыльник, 8 стальных шариков, фаски).
+         */
+        function createDetailedBearing(innerR, outerR, width) {
             const grp = new THREE.Group();
             const midR = (innerR + outerR) / 2;
-            const ringThick = (outerR - innerR) * 0.25;
+            const ringThick = (outerR - innerR) * 0.27;
+            const ch = Math.min(0.025, width * 0.14);
 
-            const outerShape = new THREE.Shape();
-            outerShape.absarc(0, 0, outerR, 0, Math.PI * 2, false);
-            const outerHole = new THREE.Path();
-            outerHole.absarc(0, 0, outerR - ringThick, 0, Math.PI * 2, true);
-            outerShape.holes.push(outerHole);
-            const outerGeo = new THREE.ExtrudeGeometry(outerShape, { depth: width, bevelEnabled: false, curveSegments: 20 });
-            outerGeo.translate(0, 0, -width / 2);
+            // Наружная стальная обойма с фаской
+            const outerGeo = buildLoftedRingGeometry(
+                sampleCircle(outerR, 32), sampleCircle(outerR - ch, 32),
+                sampleCircle(outerR - ringThick, 28), sampleCircle(outerR - ringThick + ch * 0.6, 28),
+                width, ch
+            );
             grp.add(new THREE.Mesh(outerGeo, materials.steel));
 
-            const innerShape = new THREE.Shape();
-            innerShape.absarc(0, 0, innerR + ringThick, 0, Math.PI * 2, false);
-            const innerHole = new THREE.Path();
-            innerHole.absarc(0, 0, innerR, 0, Math.PI * 2, true);
-            innerShape.holes.push(innerHole);
-            const innerGeo = new THREE.ExtrudeGeometry(innerShape, { depth: width, bevelEnabled: false, curveSegments: 20 });
-            innerGeo.translate(0, 0, -width / 2);
+            // Внутренняя стальная обойма с фаской
+            const innerGeo = buildLoftedRingGeometry(
+                sampleCircle(innerR + ringThick, 28), sampleCircle(innerR + ringThick - ch * 0.6, 28),
+                sampleCircle(innerR, 24), sampleCircle(innerR + ch * 0.6, 24),
+                width, ch
+            );
             grp.add(new THREE.Mesh(innerGeo, materials.steel));
 
-            const ballGeo = new THREE.SphereGeometry((outerR - innerR) * 0.25, 10, 10);
+            // Заглублённый металлический пыльник/сепаратор
+            const shieldGeo = buildLoftedRingGeometry(
+                sampleCircle(outerR - ringThick + 0.01, 24), sampleCircle(outerR - ringThick + 0.01, 24),
+                sampleCircle(innerR + ringThick - 0.01, 24), sampleCircle(innerR + ringThick - 0.01, 24),
+                width * 0.72, 0.005
+            );
+            grp.add(new THREE.Mesh(shieldGeo, materials.shield));
+
+            // 8 стальных шариков (слегка видны у кромки пыльника)
+            const ballGeo = new THREE.SphereGeometry((outerR - innerR) * 0.20, 10, 10);
             for (let i = 0; i < 8; i++) {
                 const a = (i / 8) * Math.PI * 2;
                 const ball = new THREE.Mesh(ballGeo, materials.steel);
@@ -669,295 +915,238 @@
             return grp;
         }
 
-        function createTrefoilBackplateGeo(rLobe, rBowlOut, thickness) {
-            const shape = new THREE.Shape();
-            const pts = 180;
+        /**
+         * Создаёт заднюю стенку синего корпуса-трилистника с плавными вогнутыми перемычками и 45° фаской.
+         */
+        function createTrefoilBackplateGeo(rLobe, rBowlOut, thickness, chamfer = 0.07) {
             const lobeAngles = [Math.PI / 2, Math.PI / 2 + (2 * Math.PI) / 3, Math.PI / 2 + (4 * Math.PI) / 3];
             const centers = lobeAngles.map(a => ({ x: Math.cos(a) * rLobe, y: Math.sin(a) * rLobe }));
 
-            for (let i = 0; i <= pts; i++) {
-                const theta = (i / pts) * Math.PI * 2;
-                const ux = Math.cos(theta), uy = Math.sin(theta);
-                let rMax = 4.45;
-                for (const c of centers) {
-                    const b = ux * c.x + uy * c.y;
-                    const disc = b * b - (c.x * c.x + c.y * c.y - rBowlOut * rBowlOut);
-                    if (disc >= 0) {
-                        const rHit = b + Math.sqrt(disc);
-                        if (rHit > rMax) rMax = rHit;
+            const sampleTrefoil = (inset) => {
+                const pts = [];
+                const steps = 180;
+                const rOut = rBowlOut - inset;
+                const rCenter = 4.48 - inset;
+                for (let i = 0; i < steps; i++) {
+                    const theta = (i / steps) * Math.PI * 2;
+                    const ux = Math.cos(theta), uy = Math.sin(theta);
+                    let rMax = rCenter;
+                    for (const c of centers) {
+                        const b = ux * c.x + uy * c.y;
+                        const disc = b * b - (c.x * c.x + c.y * c.y - rOut * rOut);
+                        if (disc >= 0) {
+                            const rHit = b + Math.sqrt(disc);
+                            if (rHit > rMax) rMax = rHit;
+                        }
                     }
+                    pts.push({ x: ux * rMax, y: uy * rMax });
                 }
-                if (i === 0) shape.moveTo(ux * rMax, uy * rMax);
-                else shape.lineTo(ux * rMax, uy * rMax);
-            }
-            shape.closePath();
+                return pts;
+            };
 
-            // Центральное отверстие под главную тонкую трубку
-            const centerHole = new THREE.Path();
-            centerHole.absarc(0, 0, 0.28, 0, Math.PI * 2, true);
-            shape.holes.push(centerHole);
-
-            // Посадочные гнёзда подшипников в центрах 3 чаш
-            for (const c of centers) {
-                const h = new THREE.Path();
-                h.absarc(c.x, c.y, 0.72, 0, Math.PI * 2, true);
-                shape.holes.push(h);
-            }
-
-            const geo = new THREE.ExtrudeGeometry(shape, {
-                depth: thickness,
-                bevelEnabled: true,
-                bevelThickness: 0.04,
-                bevelSize: 0.035,
-                bevelSegments: 2
-            });
-            geo.translate(0, 0, -thickness / 2);
-            return geo;
-        }
-
-        function createOrangeSubCarrierGeo(rOrbit, thickness) {
-            const shape = new THREE.Shape();
-            const rTip = 0.78;
-            const angles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
-            const pts = 90;
-            for (let i = 0; i <= pts; i++) {
-                const theta = (i / pts) * Math.PI * 2;
-                const ux = Math.cos(theta), uy = Math.sin(theta);
-                let rMax = 1.18;
-                for (const a of angles) {
-                    const cx = Math.cos(a) * rOrbit, cy = Math.sin(a) * rOrbit;
-                    const b = ux * cx + uy * cy;
-                    const disc = b * b - (cx * cx + cy * cy - rTip * rTip);
-                    if (disc >= 0) {
-                        const rHit = b + Math.sqrt(disc);
-                        if (rHit > rMax) rMax = rHit;
-                    }
-                }
-                if (i === 0) shape.moveTo(ux * rMax, uy * rMax);
-                else shape.lineTo(ux * rMax, uy * rMax);
-            }
-            shape.closePath();
-
-            const centerHole = new THREE.Path();
-            centerHole.absarc(0, 0, 0.56, 0, Math.PI * 2, true);
-            shape.holes.push(centerHole);
-
-            const geo = new THREE.ExtrudeGeometry(shape, {
-                depth: thickness,
-                bevelEnabled: true,
-                bevelThickness: 0.03,
-                bevelSize: 0.025,
-                bevelSegments: 2
-            });
-            geo.translate(0, 0, -thickness / 2);
-            return geo;
+            const outerFull  = sampleTrefoil(0);
+            const outerChamf = sampleTrefoil(chamfer);
+            const innerFull  = sampleCircle(0.28, 24);
+            const innerChamf = sampleCircle(0.28 + chamfer * 0.65, 24);
+            return buildLoftedRingGeometry(outerFull, outerChamf, innerFull, innerChamf, thickness, chamfer);
         }
 
         // =========================================================================
-        // 4. СБОРКА ИЕРАРХИИ МЕХАНИЗМА (С ИСПРАВЛЕННОЙ КРАСНОЙ СТУПЕНЬЮ!)
+        // 4. СБОРКА ИЕРАРХИИ МЕХАНИЗМА (ТОЧНАЯ ФАЗИРОВКА И РАЗМЕРЫ)
         // =========================================================================
-        const R_C = 5.25;
-        const R_SHAFT = 0.24;
+        const R_MAIN = 5.25;   // Межосевое расстояние 3 чаш от центра (m2 * (18+24)/2 = 0.25 * 21)
+        const M1 = 0.135;      // Модуль передней зелёной ступени (Z_s1=10, Z_p1=20, Z_r1=50)
+        const R_ORBIT1 = 15 * M1; // 2.025 — радиус орбиты 3 зелёных сателлитов внутри чаши
+        const M2 = 0.25;       // Модуль средней фиолетовой ступени (Z_s2=18, Z_p2=24, Z_r2=66)
+        const M3 = 0.1875;     // Модуль задней красной ступени (Z_s3=12, Z_p3=44)
+        const R_SHAFT = 0.22;  // Тонкий вал/трубка
         const LOBE_ANGLES = [Math.PI / 2, Math.PI / 2 + (2 * Math.PI) / 3, Math.PI / 2 + (4 * Math.PI) / 3];
 
-        // Корневой риг (масштабируется и переносится в VR)
         const rigGroup = new THREE.Group();
         scene.add(rigGroup);
-
         const rootGroup = new THREE.Group();
         rigGroup.add(rootGroup);
 
-        // Общие геометрии
-        // КРАСНАЯ СТУПЕНЬ: сплошные ступицы с плотным отверстием 0.25 под тонкий вал 0.24!
-        const geoRedSun    = createExternalGearGeo(12, 0.1875, 0.88, 0.25);
-        const geoRedSat    = createExternalGearGeo(44, 0.1875, 0.88, 0.25);
+        // Общие высокоточные геометрии с эвольвентой и фасками 45°
+        const geoRedSun    = createChamferedInvoluteGear({ teeth: 12, mod: M3, thickness: 0.88, boreRadius: R_SHAFT + 0.01 });
+        const geoRedSat    = createChamferedInvoluteGear({ teeth: 44, mod: M3, thickness: 0.88, boreRadius: R_SHAFT + 0.01 });
 
-        // ФИОЛЕТОВАЯ СТУПЕНЬ + ТЁМНО-СИНИЙ ВЕНЕЦ
-        const geoRing1     = createInternalGearGeo(66, 0.25, 9.05, 0.90);
-        const geoSun1      = createExternalGearGeo(18, 0.25, 0.90, 0.26);
-        const geoPlanet1   = createExternalGearGeo(24, 0.25, 0.90, 0.56);
+        const geoRing2     = createChamferedInternalRing({ teeth: 66, mod: M2, outerRadius: 9.08, thickness: 0.92 });
+        const geoSun2      = createChamferedInvoluteGear({ teeth: 18, mod: M2, thickness: 0.92, boreRadius: R_SHAFT + 0.02 });
+        const geoPlanet2   = createChamferedInvoluteGear({ teeth: 24, mod: M2, thickness: 0.92, boreRadius: 0.56 });
 
-        // СИНИЙ КОРПУС-ТРИЛИСТНИК (Z_cup = 54, m_g = 0.125)
-        const geoBowlWall  = createInternalGearGeo(54, 0.125, 3.92, 1.40);
-        const geoBackplate = createTrefoilBackplateGeo(R_C, 3.92, 0.42);
+        const geoBowlWall  = createChamferedInternalRing({ teeth: 50, mod: M1, outerRadius: 3.98, thickness: 1.48 });
+        const geoBackplate = createTrefoilBackplateGeo(R_MAIN, 3.98, 0.42, 0.07);
 
-        // ЗЕЛЁНАЯ СТУПЕНЬ + ОРАНЖЕВЫЕ СУБ-ВОДИЛА
-        const geoSun2      = createExternalGearGeo(12, 0.125, 0.86, 0.25);
-        const geoPlanet2   = createExternalGearGeo(21, 0.125, 0.86, 0.21);
-        const geoSubCar    = createOrangeSubCarrierGeo(2.0625, 0.40);
+        const geoSun1      = createChamferedInvoluteGear({ teeth: 10, mod: M1, thickness: 0.84, boreRadius: R_SHAFT + 0.01 });
+        const geoPlanet1   = createChamferedInvoluteGear({ teeth: 20, mod: M1, thickness: 0.84, boreRadius: 0.19 });
+        const geoOrangeCar = createOriginalOrangeCarrierGeo(R_ORBIT1, 0.66, 0.68, 0.42, 0.06);
 
-        // --- Внешний тёмно-синий венец (z = -0.58) ---
-        const ring1Group = new THREE.Group();
-        ring1Group.position.z = -0.58;
-        const ring1Mesh = makePartMesh(geoRing1, materials.ring1);
-        ring1Mesh.rotation.z = Math.PI / 2;
-        ring1Group.add(ring1Mesh);
-        rootGroup.add(ring1Group);
+        // --- Внешнее тёмно-синее кольцо Z=66 (z = -0.58) ---
+        const ring2Group = new THREE.Group();
+        ring2Group.position.z = -0.58;
+        const ring2Mesh = makePartMesh(geoRing2, materials.ring1);
+        ring2Mesh.rotation.z = Math.PI / 2;
+        ring2Group.add(ring2Mesh);
+        rootGroup.add(ring2Group);
 
-        // --- Центральное фиолетовое солнце (z = -0.58) ---
-        const sun1Group = new THREE.Group();
-        sun1Group.position.z = -0.58;
-        const sun1Mesh = makePartMesh(geoSun1, materials.purple);
-        sun1Mesh.rotation.z = Math.PI / 2 + Math.PI / 18;
-        sun1Group.add(sun1Mesh);
-        rootGroup.add(sun1Group);
+        // --- Центральное фиолетовое солнце Z=18 (z = -0.58) ---
+        const sun2Group = new THREE.Group();
+        sun2Group.position.z = -0.58;
+        const sun2Mesh = makePartMesh(geoSun2, materials.purple);
+        sun2Mesh.rotation.z = Math.PI / 2 + Math.PI / 18;
+        sun2Group.add(sun2Mesh);
+        rootGroup.add(sun2Group);
 
-        // --- Центральное КРАСНОЕ солнце (z = -1.62) + ТОНКАЯ ВЫХОДНАЯ ТРУБКА ---
+        // --- Центральное КРАСНОЕ солнце Z=12 (z = -1.62) + ТОНКАЯ ВЫХОДНАЯ ТРУБКА ---
         const redSunGroup = new THREE.Group();
         redSunGroup.position.z = -1.62;
         const redSunMesh = makePartMesh(geoRedSun, materials.red);
         redSunMesh.rotation.z = Math.PI / 2 + Math.PI / 12;
         redSunGroup.add(redSunMesh);
 
-        // Тонкая чёрная трубка, выходящая строго по центру из красной передачи назад (-Z)
-        const rearTubeGeo = new THREE.CylinderGeometry(R_SHAFT, R_SHAFT, 4.4, 24);
-        rearTubeGeo.rotateX(Math.PI / 2);
+        // Полая тонкая чёрная трубка (выходит сзади строго по центру красной ступени)
+        const rearTubeGeo = buildLoftedRingGeometry(
+            sampleCircle(R_SHAFT, 24), sampleCircle(R_SHAFT - 0.02, 24),
+            sampleCircle(R_SHAFT * 0.55, 16), sampleCircle(R_SHAFT * 0.55 + 0.01, 16),
+            4.6, 0.02
+        );
         const rearTubeMesh = makePartMesh(rearTubeGeo, materials.pins, false);
-        rearTubeMesh.position.z = -0.75; // Проходит через красное солнце и выступает на ~2.5 назад
+        rearTubeMesh.position.z = -0.82;
         redSunGroup.add(rearTubeMesh);
 
-        // Аккуратная втулка/воротник заднего подшипника на трубке (как на разрезе CAD)
-        const collarGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.32, 24);
-        collarGeo.rotateX(Math.PI / 2);
+        // Аккуратный воротник/опора подшипника на трубке
+        const collarGeo = buildLoftedRingGeometry(
+            sampleCircle(0.42, 24), sampleCircle(0.38, 24),
+            sampleCircle(R_SHAFT, 20), sampleCircle(R_SHAFT + 0.02, 20),
+            0.34, 0.03
+        );
         const collarMesh = makePartMesh(collarGeo, materials.pins, false);
-        collarMesh.position.z = -0.60;
+        collarMesh.position.z = -0.62;
         redSunGroup.add(collarMesh);
-
         rootGroup.add(redSunGroup);
 
-        // --- ОСНОВНОЙ СИНИЙ КОРПУС-ВОДИЛО ---
+        // --- СИНИЙ КОРПУС-ТРИЛИСТНИК (ВОДИЛО) ---
         const carrier1Group = new THREE.Group();
         rootGroup.add(carrier1Group);
 
         const backplateMesh = makePartMesh(geoBackplate, materials.carrier);
-        backplateMesh.position.z = 0.30;
+        backplateMesh.position.z = 0.28;
         carrier1Group.add(backplateMesh);
 
-        // Массивы ссылок для кинематики, разборки, FEA и траекторий
         const purplePlanets  = [];
         const redPlanets     = [];
         const orangeCarriers = [];
         const greenSuns      = [];
-        const greenPlanets   = [];
+        const greenPlanets   = []; // { spin, holder, pIdx, meshGroup }
         const pinTips        = [];
-        const hotspotAnchors = []; // 12 мировых якорей контактов зубьев для FEA
+        const hotspotAnchors = [];
         let toothMarker      = null;
 
         LOBE_ANGLES.forEach((angle, lobeIdx) => {
             const lobeGroup = new THREE.Group();
-            lobeGroup.position.set(Math.cos(angle) * R_C, Math.sin(angle) * R_C, 0);
-            lobeGroup.rotation.z = angle; // Локальный +X направлен радиально наружу
+            lobeGroup.position.set(Math.cos(angle) * R_MAIN, Math.sin(angle) * R_MAIN, 0);
+            lobeGroup.rotation.z = angle;
             carrier1Group.add(lobeGroup);
 
-            // Якоря горячих точек FEA в локальной системе лепестка:
-            // 1) Контакт красного солнца и красного сателлита (на радиусе -4.125 от центра чаши, z=-1.62)
-            const hsRed = new THREE.Object3D();
-            hsRed.position.set(-4.125, 0, -1.62);
-            lobeGroup.add(hsRed);
-            hotspotAnchors.push(hsRed);
+            // 4 якоря FEA-напряжений на каждый лепесток (всего 12)
+            [
+                [-4.125, 0, -1.62], // контакт красной ступени
+                [-3.00,  0, -0.58], // контакт фиолетового солнца
+                [ 3.00,  0, -0.58], // контакт фиолетового сателлита и венца
+                [ 0.85,  0,  1.45]  // контакт зелёной ступени и подшипника водила
+            ].forEach(([hx, hy, hz]) => {
+                const a = new THREE.Object3D();
+                a.position.set(hx, hy, hz);
+                lobeGroup.add(a);
+                hotspotAnchors.push(a);
+            });
 
-            // 2) Контакт фиолетового солнца и сателлита (x=-3.00, z=-0.58)
-            const hsPurpSun = new THREE.Object3D();
-            hsPurpSun.position.set(-3.00, 0, -0.58);
-            lobeGroup.add(hsPurpSun);
-            hotspotAnchors.push(hsPurpSun);
-
-            // 3) Контакт фиолетового сателлита и тёмно-синего венца (x=+3.00, z=-0.58)
-            const hsPurpRing = new THREE.Object3D();
-            hsPurpRing.position.set(3.00, 0, -0.58);
-            lobeGroup.add(hsPurpRing);
-            hotspotAnchors.push(hsPurpRing);
-
-            // 4) Зона передачи крутящего момента на зелёном солнце внутри чаши (z=+1.42)
-            const hsGreen = new THREE.Object3D();
-            hsGreen.position.set(0.75, 0, 1.42);
-            lobeGroup.add(hsGreen);
-            hotspotAnchors.push(hsGreen);
-
-            // 1. Стенка чаши с внутренними зубьями Z=54 (z = +1.18)
+            // 1. Чаша синего корпуса с внутренними эвольвентными зубьями Z=50 (z = +1.20)
             const bowlMesh = makePartMesh(geoBowlWall, materials.carrier);
-            bowlMesh.position.z = 1.18;
+            bowlMesh.position.z = 1.20;
             lobeGroup.add(bowlMesh);
 
-            // 2. Тонкий чёрный вал чаши (r = 0.24): соединяет зелёное солнце, проходит через 3 подшипника
-            // и заканчивается ЗАПОДЛИЦО внутри сплошной ступицы красной шестерни (z = -2.06 .. +2.15)!
+            // 2. Тонкий центральный вал чаши (заподлицо с задней гранью сплошной красной ступицы!)
             const lobeShaftGeo = new THREE.CylinderGeometry(R_SHAFT, R_SHAFT, 4.18, 20);
             lobeShaftGeo.rotateX(Math.PI / 2);
             const lobeShaft = makePartMesh(lobeShaftGeo, materials.pins, false);
-            lobeShaft.position.z = 0.04; // От -2.05 (заподлицо с задней гранью красной шестерни) до +2.13
+            lobeShaft.position.z = 0.02; // -2.07 .. +2.11
             lobeGroup.add(lobeShaft);
 
-            // Подшипник #2 в задней стенке синего корпуса (z = +0.30)
-            const bHousing = createBearing(0.28, 0.70, 0.36);
-            bHousing.position.z = 0.30;
-            lobeGroup.add(bHousing);
+            // Крупный центральный стальной шарикоподшипник (на нём сидит оранжевое водило, край виден за зелёным солнцем!)
+            const centerBearing = createDetailedBearing(0.26, 0.70, 0.44);
+            centerBearing.position.z = 0.72;
+            lobeGroup.add(centerBearing);
 
-            // 3. Фиолетовый сателлит Z=24 (z = -0.58) с подшипником #3 внутри
-            const p1Wrap = new THREE.Group();
-            p1Wrap.position.z = -0.58;
-            p1Wrap.add(makePartMesh(geoPlanet1, materials.purple));
-            p1Wrap.add(createBearing(0.26, 0.55, 0.44));
-            lobeGroup.add(p1Wrap);
-            purplePlanets.push(p1Wrap);
+            // 3. Фиолетовый сателлит Z=24 (z = -0.58) с подшипником
+            const p2Wrap = new THREE.Group();
+            p2Wrap.position.z = -0.58;
+            p2Wrap.add(makePartMesh(geoPlanet2, materials.purple));
+            p2Wrap.add(createDetailedBearing(0.24, 0.56, 0.44));
+            lobeGroup.add(p2Wrap);
+            purplePlanets.push(p2Wrap);
 
-            // 4. Большая КРАСНАЯ шестерня Z=44 (z = -1.62) — СПЛОШНАЯ СТУПИЦА, НИКАКИХ ДЫР!
+            // 4. Большое КРАСНОЕ колесо Z=44 (z = -1.62) — СПЛОШНАЯ СТУПИЦА БЕЗ ПРОСВЕТОВ
             const redWrap = new THREE.Group();
             redWrap.position.z = -1.62;
             redWrap.add(makePartMesh(geoRedSat, materials.red));
             lobeGroup.add(redWrap);
             redPlanets.push(redWrap);
 
-            // 5. Малое зелёное солнце Z=12 (z = +1.42)
-            const s2Wrap = new THREE.Group();
-            s2Wrap.position.z = 1.42;
-            s2Wrap.add(makePartMesh(geoSun2, materials.green));
-            lobeGroup.add(s2Wrap);
-            greenSuns.push(s2Wrap);
+            // 5. Малое зелёное солнце Z=10 (z = +1.46)
+            const s1Wrap = new THREE.Group();
+            s1Wrap.position.z = 1.46;
+            const s1Mesh = makePartMesh(geoSun1, materials.green);
+            // Z_p1 = 20 (чётное) -> зуб сателлита на 0° смотрит во впадину венца, а на 180° — зуб во впадину солнца
+            s1Mesh.rotation.z = Math.PI / 10;
+            s1Wrap.add(s1Mesh);
+            lobeGroup.add(s1Wrap);
+            greenSuns.push(s1Wrap);
 
-            // 6. Оранжевое суб-водило (z = +0.72) с подшипником #1 на валу
+            // 6. ОРИГИНАЛЬНОЕ ОРАНЖЕВОЕ ВОДИЛО (z = +0.72) с 3 запрессованными стальными подшипниками заподлицо!
             const subCarrierWrap = new THREE.Group();
             subCarrierWrap.position.z = 0.72;
-            subCarrierWrap.add(makePartMesh(geoSubCar, materials.orange));
-            subCarrierWrap.add(createBearing(0.26, 0.55, 0.36));
+            subCarrierWrap.add(makePartMesh(geoOrangeCar, materials.orange));
             lobeGroup.add(subCarrierWrap);
             orangeCarriers.push(subCarrierWrap);
 
-            // 3 зелёных сателлита Z=21 внутри чаши
             const subAngles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
             subAngles.forEach((sa, pIdx) => {
-                const p2Holder = new THREE.Group();
-                p2Holder.position.set(Math.cos(sa) * 2.0625, Math.sin(sa) * 2.0625, 0.70); // 0.72 + 0.70 = 1.42
-                p2Holder.rotation.z = sa;
-                subCarrierWrap.add(p2Holder);
+                // Запрессованный стальной подшипник ЗАПОДЛИЦО в круглом ушке оранжевого водила
+                const bossBearing = createDetailedBearing(0.20, 0.48, 0.44);
+                bossBearing.position.set(Math.cos(sa) * R_ORBIT1, Math.sin(sa) * R_ORBIT1, 0.01);
+                subCarrierWrap.add(bossBearing);
 
-                // Подшипник в оранжевом суб-водиле
-                const subBearing = createBearing(0.21, 0.46, 0.34);
-                subBearing.position.z = -0.70;
-                p2Holder.add(subBearing);
+                // Держатель зелёного сателлита Z=20 (z = 0.72 + 0.74 = 1.46)
+                const p1Holder = new THREE.Group();
+                p1Holder.position.set(Math.cos(sa) * R_ORBIT1, Math.sin(sa) * R_ORBIT1, 0.74);
+                p1Holder.rotation.z = sa;
+                subCarrierWrap.add(p1Holder);
 
-                const p2Spin = new THREE.Group();
-                p2Spin.add(makePartMesh(geoPlanet2, materials.green));
+                const p1Spin = new THREE.Group();
+                p1Spin.add(makePartMesh(geoPlanet1, materials.green));
 
-                // Длинный тонкий чёрный штифт вперёд (+Z)
-                const pinGeo = new THREE.CylinderGeometry(0.19, 0.19, 3.3, 14);
+                // Чёрный выступающий штифт сателлита
+                const pinGeo = new THREE.CylinderGeometry(0.18, 0.18, 3.2, 16);
                 pinGeo.rotateX(Math.PI / 2);
                 const pinMesh = makePartMesh(pinGeo, materials.pins, false);
-                pinMesh.position.z = 0.95;
-                p2Spin.add(pinMesh);
+                pinMesh.position.z = 0.85;
+                p1Spin.add(pinMesh);
 
                 const tipMarker = new THREE.Object3D();
-                tipMarker.position.set(0, 0, 2.62);
-                p2Spin.add(tipMarker);
+                tipMarker.position.set(0, 0, 2.48);
+                p1Spin.add(tipMarker);
                 pinTips.push(tipMarker);
 
                 if (lobeIdx === 0 && pIdx === 0) {
                     toothMarker = new THREE.Object3D();
-                    toothMarker.position.set(1.42, 0, 1.9);
-                    p2Spin.add(toothMarker);
+                    toothMarker.position.set(1.48, 0, 1.9);
+                    p1Spin.add(toothMarker);
                 }
 
-                p2Holder.add(p2Spin);
-                greenPlanets.push({ spin: p2Spin, holder: p2Holder });
+                p1Holder.add(p1Spin);
+                greenPlanets.push({ spin: p1Spin, holder: p1Holder, pIdx });
             });
         });
 
@@ -968,43 +1157,32 @@
         feaVectorsGroup.visible = false;
         rootGroup.add(feaVectorsGroup);
 
-        // 1) Сиреневая изогнутая стрелка входного крутящего момента на тонкой задней трубке
-        const torqueArcGeo = new THREE.TorusGeometry(0.85, 0.055, 10, 32, Math.PI * 1.45);
         const magentaMat = new THREE.MeshBasicMaterial({ color: 0xe879f9 });
-        const torqueArc = new THREE.Mesh(torqueArcGeo, magentaMat);
-        torqueArc.position.z = -3.4;
+        const torqueArc = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.055, 10, 32, Math.PI * 1.45), magentaMat);
+        torqueArc.position.z = -3.45;
         const torqueCone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 12), magentaMat);
-        torqueCone.position.set(Math.cos(Math.PI * 1.45) * 0.85, Math.sin(Math.PI * 1.45) * 0.85, -3.4);
+        torqueCone.position.set(Math.cos(Math.PI * 1.45) * 0.82, Math.sin(Math.PI * 1.45) * 0.82, -3.45);
         torqueCone.rotation.z = Math.PI * 1.45;
         feaVectorsGroup.add(torqueArc, torqueCone);
 
-        // 2) Оранжевые стрелки окружных сил F_t в зонах зацепления (динамически привязаны к carrier1)
         const forceArrowsGroup = new THREE.Group();
         carrier1Group.add(forceArrowsGroup);
         forceArrowsGroup.visible = false;
-        const amberMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-
         LOBE_ANGLES.forEach(angle => {
-            const tx = -Math.sin(angle), ty = Math.cos(angle);
-            const dir = new THREE.Vector3(tx, ty, 0);
-            const origin = new THREE.Vector3(Math.cos(angle) * 1.125, Math.sin(angle) * 1.125, -2.25);
-            const arrow = new THREE.ArrowHelper(dir, origin, 2.0, 0xf59e0b, 0.55, 0.30);
-            forceArrowsGroup.add(arrow);
+            const dir = new THREE.Vector3(-Math.sin(angle), Math.cos(angle), 0);
+            const origin = new THREE.Vector3(Math.cos(angle) * 1.125, Math.sin(angle) * 1.125, -2.22);
+            forceArrowsGroup.add(new THREE.ArrowHelper(dir, origin, 2.0, 0xf59e0b, 0.55, 0.30));
         });
 
-        // 3) Зелёные стрелки закреплений (Fixtures) на внешнем венце
-        const fixturesGroup = new THREE.Group();
-        feaVectorsGroup.add(fixturesGroup);
         for (let i = 0; i < 6; i++) {
             const a = (i / 6) * Math.PI * 2;
             const origin = new THREE.Vector3(Math.cos(a) * 10.6, Math.sin(a) * 10.6, -0.58);
             const dir = new THREE.Vector3(-Math.cos(a), -Math.sin(a), 0);
-            const fixArrow = new THREE.ArrowHelper(dir, origin, 1.35, 0x10b981, 0.45, 0.28);
-            fixturesGroup.add(fixArrow);
+            feaVectorsGroup.add(new THREE.ArrowHelper(dir, origin, 1.35, 0x10b981, 0.45, 0.28));
         }
 
         // =========================================================================
-        // 6. СИСТЕМА 3D-ТРАЕКТОРИЙ (В ЛОКАЛЬНЫХ КООРДИНАТАХ RIGGROUP ДЛЯ VR!)
+        // 6. СИСТЕМА 3D-ТРАЕКТОРИЙ (ВНУТРИ RIGGROUP ДЛЯ VR)
         // =========================================================================
         const MAX_TRAIL_POINTS = 4000;
         let activeTrailLimit = 1800;
@@ -1021,14 +1199,13 @@
                 this.material = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.92 });
                 this.line = new THREE.Line(this.geometry, this.material);
                 this.line.frustumCulled = false;
-                rigGroup.add(this.line); // Внутри rigGroup, чтобы траектории двигались вместе с моделью в VR!
+                rigGroup.add(this.line);
             }
             update(tempVec, invRigMat) {
                 this.line.visible = this.enabled;
                 if (!this.enabled) return;
                 this.target.getWorldPosition(tempVec);
                 tempVec.applyMatrix4(invRigMat);
-
                 if (this.count > 0) {
                     const last = (this.count - 1) * 3;
                     const dx = tempVec.x - this.positions[last];
@@ -1074,10 +1251,10 @@
         applyTrailMode('pin1');
 
         // =========================================================================
-        // 7. КИНЕМАТИКА, ИНЖЕНЕРНЫЙ РАСЧЁТ FEA И СОСТОЯНИЕ
+        // 7. КИНЕМАТИКА И SOLIDWORKS FEA РАСЧЁТ
         // =========================================================================
         const MATERIALS_DB = {
-            abs:    { name: 'ABS пластик',    yieldMPa: 40 },
+            abs:    { name: 'ABS 50% infill', yieldMPa: 36 },
             pa12:   { name: 'Нейлон PA12',    yieldMPa: 48 },
             al6061: { name: 'Алюминий 6061',  yieldMPa: 276 },
             steel45:{ name: 'Сталь 45',       yieldMPa: 355 }
@@ -1087,7 +1264,7 @@
             playing: true,
             direction: 1,
             speed: 1.0,
-            mode: 'biplanetary', // 'reducer' | 'biplanetary' | 'spirograph'
+            mode: 'biplanetary',
             explode: 0,
             inputAngle: 0,
             ghost: false,
@@ -1102,9 +1279,8 @@
 
         function updateFEACalculation() {
             const mat = MATERIALS_DB[state.matKey];
-            // Упрощённая физическая оценка контактного/изгибного напряжения по Льюису-Герцу для m=0.1875
-            const gearRatio = state.mode === 'reducer' ? 20.17 : 12.8;
-            const maxStressMPa = state.torqueNm * 2.85; // При 12 Н·м -> ~34.2 МПа (близко к пределу ABS 40 МПа)
+            const gearRatio = state.mode === 'reducer' ? 22.0 : 13.5;
+            const maxStressMPa = state.torqueNm * 2.9;
             const fos = maxStressMPa > 0.01 ? (mat.yieldMPa / maxStressMPa) : 99;
             const outTorque = state.torqueNm * gearRatio * 0.92;
 
@@ -1112,13 +1288,9 @@
             feaUniforms.uFeaDiscrete.value = state.feaDiscrete ? 1.0 : 0.0;
             feaUniforms.uLoadFactor.value = Math.min(1.4, maxStressMPa / mat.yieldMPa);
 
-            // Обновляем HUD легенды SolidWorks
-            const legend = document.getElementById('sw-legend-hud');
-            legend.classList.toggle('hidden', !state.feaEnabled);
+            document.getElementById('sw-legend-hud').classList.toggle('hidden', !state.feaEnabled);
             document.getElementById('sw-mat-subtitle').textContent = `${mat.name} (σ_т=${mat.yieldMPa})`;
-
-            const bar = document.getElementById('sw-colorbar');
-            bar.className = `w-5 rounded-md border border-white/25 relative shrink-0 ${state.feaDiscrete ? 'sw-colorbar-discrete' : 'sw-colorbar-smooth'}`;
+            document.getElementById('sw-colorbar').className = `w-5 rounded-md border border-white/25 relative shrink-0 ${state.feaDiscrete ? 'sw-colorbar-discrete' : 'sw-colorbar-smooth'}`;
 
             const scaleMax = Math.max(maxStressMPa, 1.0);
             document.getElementById('sw-lbl-100').textContent = scaleMax.toFixed(1);
@@ -1131,7 +1303,6 @@
             const fosEl = document.getElementById('sw-val-fos');
             fosEl.textContent = fos.toFixed(2);
             fosEl.className = fos < 1.0 ? 'text-red-400 font-bold' : (fos < 1.6 ? 'text-amber-300 font-bold' : 'text-emerald-400 font-bold');
-
             document.getElementById('sw-overload-badge').classList.toggle('hidden', fos >= 1.0);
 
             const yMarker = document.getElementById('sw-yield-marker');
@@ -1142,7 +1313,6 @@
                 yMarker.classList.add('hidden');
             }
 
-            // Векторы и сетка КЭ
             const showVec = state.feaEnabled && state.feaVectors;
             feaVectorsGroup.visible = showVec;
             forceArrowsGroup.visible = showVec;
@@ -1156,53 +1326,51 @@
 
         function applyKinematics() {
             const t = state.inputAngle;
-            let c1 = 0, thetaRedS = 0, phiRed = 0, thetaS1 = 0, phiP1 = 0, thetaRing1 = 0, phiS2 = 0;
+            let c1 = 0, thetaRedS = 0, phiRed = 0, thetaS2 = 0, phiP2 = 0, thetaRing2 = 0, phiS1 = 0;
 
             if (state.mode === 'reducer') {
-                // Корпус закреплён, вход — красное солнце
                 c1 = 0;
                 thetaRedS = t * 2.5;
                 phiRed = -(12 / 44) * thetaRedS;
-                phiS2 = phiRed;
-                thetaS1 = thetaRedS * 0.6;
-                phiP1 = -(18 / 24) * thetaS1;
-                thetaRing1 = (24 / 66) * phiP1;
+                phiS1 = phiRed;
+                thetaS2 = thetaRedS * 0.6;
+                phiP2 = -(18 / 24) * thetaS2;
+                thetaRing2 = (24 / 66) * phiP2;
             } else if (state.mode === 'biplanetary') {
-                // Тёмно-синий венец закреплён, полный орбитальный ход 3 чаш
-                thetaRing1 = 0;
+                thetaRing2 = 0;
                 c1 = t;
-                thetaS1 = (1 + 66 / 18) * c1;
-                phiP1 = -(66 / 24) * c1;
+                thetaS2 = (1 + 66 / 18) * c1;
+                phiP2 = -(66 / 24) * c1;
                 thetaRedS = 0;
                 phiRed = (12 / 44) * (c1 - thetaRedS);
-                phiS2 = phiP1;
+                phiS1 = phiP2;
             } else {
-                // Спирограф-турбо
-                thetaRing1 = 0;
+                thetaRing2 = 0;
                 c1 = t;
-                thetaS1 = (1 + 66 / 18) * c1;
-                phiP1 = -(66 / 24) * c1;
+                thetaS2 = (1 + 66 / 18) * c1;
+                phiP2 = -(66 / 24) * c1;
                 thetaRedS = -5.5 * c1;
                 phiRed = (12 / 44) * (c1 - thetaRedS);
-                phiS2 = phiRed;
+                phiS1 = phiRed;
             }
 
-            const phiC2 = (12 / (12 + 54)) * phiS2;
-            const phiP2Rel = -(54 / 21) * phiC2;
+            // Точная кинематика передней ступени (Z_s1=10, Z_p1=20, Z_r1=50)
+            const phiC2 = (10 / (10 + 50)) * phiS1;  // 1/6 * phiS1
+            const phiP1Rel = -(50 / 20) * phiC2;     // -2.5 * phiC2
 
             carrier1Group.rotation.z = c1;
-            ring1Group.rotation.z    = thetaRing1;
-            sun1Group.rotation.z     = thetaS1;
+            ring2Group.rotation.z    = thetaRing2;
+            sun2Group.rotation.z     = thetaS2;
             redSunGroup.rotation.z   = thetaRedS;
 
             for (let i = 0; i < 3; i++) {
-                purplePlanets[i].rotation.z  = phiP1;
+                purplePlanets[i].rotation.z  = phiP2;
                 redPlanets[i].rotation.z     = phiRed;
-                greenSuns[i].rotation.z      = phiS2;
+                greenSuns[i].rotation.z      = phiS1;
                 orangeCarriers[i].rotation.z = phiC2;
             }
             for (let i = 0; i < greenPlanets.length; i++) {
-                greenPlanets[i].spin.rotation.z = phiP2Rel;
+                greenPlanets[i].spin.rotation.z = phiP1Rel;
             }
 
             const deg = (r) => `${Math.round(((r * 180 / Math.PI) % 360 + 360) % 360)}°`;
@@ -1214,27 +1382,18 @@
 
         function applyExplodedView(val) {
             const e = val / 100;
-            ring1Group.position.z  = -0.58 - 2.4 * e;
-            sun1Group.position.z   = -0.58 - 2.4 * e;
+            ring2Group.position.z  = -0.58 - 2.4 * e;
+            sun2Group.position.z   = -0.58 - 2.4 * e;
             redSunGroup.position.z = -1.62 - 4.8 * e;
             for (let i = 0; i < 3; i++) {
                 purplePlanets[i].position.z  = -0.58 - 2.4 * e;
                 redPlanets[i].position.z     = -1.62 - 4.8 * e;
                 orangeCarriers[i].position.z = 0.72 + 1.8 * e;
-                greenSuns[i].position.z      = 1.42 + 3.2 * e;
+                greenSuns[i].position.z      = 1.46 + 3.2 * e;
             }
             for (let i = 0; i < greenPlanets.length; i++) {
-                greenPlanets[i].holder.position.z = 0.70 + 2.2 * e;
+                greenPlanets[i].holder.position.z = 0.74 + 2.2 * e;
             }
-        }
-
-        function applyGhostMode() {
-            Object.values(materials).forEach(mat => {
-                mat.transparent = state.ghost;
-                mat.opacity = state.ghost ? 0.34 : 1.0;
-                mat.depthWrite = !state.ghost;
-                mat.needsUpdate = true;
-            });
         }
 
         // =========================================================================
@@ -1242,45 +1401,35 @@
         // =========================================================================
         let isMRSession = false;
         const vrUIButtons = [];
-        let vrPanelMesh = null;
-        let vrPanelCanvas = null;
-        let vrPanelTex = null;
-        let vrLegendMesh = null;
-        let vrLegendCanvas = null;
-        let vrLegendTex = null;
+        let vrPanelMesh = null, vrPanelCanvas = null, vrPanelTex = null;
+        let vrLegendMesh = null, vrLegendCanvas = null, vrLegendTex = null;
 
-        // Создаём 3D-панель управления для VR (видна только в XR)
         function createVRUIPanel() {
             vrPanelCanvas = document.createElement('canvas');
-            vrPanelCanvas.width = 512;
-            vrPanelCanvas.height = 640;
+            vrPanelCanvas.width = 512; vrPanelCanvas.height = 640;
             vrPanelTex = new THREE.CanvasTexture(vrPanelCanvas);
-
-            const geo = new THREE.PlaneGeometry(0.42, 0.525);
-            const mat = new THREE.MeshBasicMaterial({ map: vrPanelTex, transparent: true, side: THREE.DoubleSide });
-            vrPanelMesh = new THREE.Mesh(geo, mat);
+            vrPanelMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.42, 0.525),
+                new THREE.MeshBasicMaterial({ map: vrPanelTex, transparent: true, side: THREE.DoubleSide })
+            );
             vrPanelMesh.position.set(0.46, 1.28, -0.62);
             vrPanelMesh.rotation.y = -0.35;
             vrPanelMesh.visible = false;
             scene.add(vrPanelMesh);
 
-            const defs = [
-                { id: 'play',    label: 'Пауза / Старт',   y: 95 },
-                { id: 'fea',     label: 'SolidWorks FEA',  y: 160 },
-                { id: 'wire',    label: 'Сетка КЭ (Mesh)', y: 225 },
-                { id: 'vec',     label: 'Векторы сил',     y: 290 },
-                { id: 'expPlus', label: 'Разборка +25%',   y: 355 },
-                { id: 'expMin',  label: 'Разборка -25%',   y: 420 },
-                { id: 'trails',  label: 'Траектории',      y: 485 },
-                { id: 'mode',    label: 'Сменить режим',   y: 550 }
-            ];
-            defs.forEach(d => vrUIButtons.push({ ...d, x: 36, w: 440, h: 52 }));
+            [
+                { id: 'play',    label: 'Пауза / Старт',   y: 105 },
+                { id: 'fea',     label: 'SolidWorks FEA',  y: 175 },
+                { id: 'wire',    label: 'Сетка КЭ (Mesh)', y: 245 },
+                { id: 'expPlus', label: 'Разборка +25%',   y: 315 },
+                { id: 'expMin',  label: 'Разборка -25%',   y: 385 },
+                { id: 'trails',  label: 'Траектории',      y: 455 },
+                { id: 'mode',    label: 'Сменить режим',   y: 525 }
+            ].forEach(d => vrUIButtons.push({ ...d, x: 36, w: 440, h: 56 }));
             redrawVRPanel();
 
-            // 3D-легенда SolidWorks для VR
             vrLegendCanvas = document.createElement('canvas');
-            vrLegendCanvas.width = 256;
-            vrLegendCanvas.height = 512;
+            vrLegendCanvas.width = 256; vrLegendCanvas.height = 512;
             vrLegendTex = new THREE.CanvasTexture(vrLegendCanvas);
             vrLegendMesh = new THREE.Mesh(
                 new THREE.PlaneGeometry(0.22, 0.44),
@@ -1296,34 +1445,20 @@
             if (!vrPanelCanvas) return;
             const ctx = vrPanelCanvas.getContext('2d');
             ctx.clearRect(0, 0, 512, 640);
-            ctx.fillStyle = 'rgba(15, 20, 30, 0.92)';
-            ctx.beginPath();
-            ctx.roundRect(8, 8, 496, 624, 28);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
-            ctx.lineWidth = 4;
-            ctx.stroke();
+            ctx.fillStyle = 'rgba(14, 19, 29, 0.92)';
+            ctx.beginPath(); ctx.roundRect(8, 8, 496, 624, 28); ctx.fill();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)'; ctx.lineWidth = 4; ctx.stroke();
 
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 28px Inter, sans-serif';
-            ctx.textAlign = 'center';
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px Inter, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('УПРАВЛЕНИЕ VR (QUEST 3S)', 256, 58);
 
             vrUIButtons.forEach(b => {
-                let active = false;
-                if (b.id === 'fea') active = state.feaEnabled;
-                if (b.id === 'wire') active = state.feaWire;
-                if (b.id === 'vec') active = state.feaVectors;
-                if (b.id === 'play') active = state.playing;
-
+                const active = (b.id === 'fea' && state.feaEnabled) || (b.id === 'wire' && state.feaWire) ||
+                               (b.id === 'play' && state.playing);
                 ctx.fillStyle = active ? '#0284c7' : 'rgba(255,255,255,0.12)';
-                ctx.beginPath();
-                ctx.roundRect(b.x, b.y, b.w, b.h, 14);
-                ctx.fill();
-
-                ctx.fillStyle = '#f8fafc';
-                ctx.font = '600 24px Inter, sans-serif';
-                ctx.fillText(b.label, b.x + b.w / 2, b.y + 34);
+                ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 14); ctx.fill();
+                ctx.fillStyle = '#f8fafc'; ctx.font = '600 24px Inter, sans-serif';
+                ctx.fillText(b.label, b.x + b.w / 2, b.y + 36);
             });
             vrPanelTex.needsUpdate = true;
         }
@@ -1332,46 +1467,29 @@
             if (!vrLegendCanvas) return;
             const ctx = vrLegendCanvas.getContext('2d');
             ctx.clearRect(0, 0, 256, 512);
-            ctx.fillStyle = 'rgba(15, 20, 30, 0.92)';
-            ctx.beginPath();
-            ctx.roundRect(6, 6, 244, 500, 22);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-            ctx.lineWidth = 3;
-            ctx.stroke();
+            ctx.fillStyle = 'rgba(14, 19, 29, 0.92)';
+            ctx.beginPath(); ctx.roundRect(6, 6, 244, 500, 22); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 3; ctx.stroke();
 
-            ctx.fillStyle = '#fff';
-            ctx.font = 'bold 22px Inter, sans-serif';
-            ctx.fillText('von Mises (МПа)', 22, 42);
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '16px Inter, sans-serif';
-            ctx.fillText(matName, 22, 66);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Inter, sans-serif'; ctx.fillText('von Mises (МПа)', 22, 42);
+            ctx.fillStyle = '#94a3b8'; ctx.font = '16px Inter, sans-serif'; ctx.fillText(matName, 22, 66);
 
             const grad = ctx.createLinearGradient(0, 380, 0, 90);
-            grad.addColorStop(0, '#0000ff');
-            grad.addColorStop(0.25, '#00aaff');
-            grad.addColorStop(0.5, '#00ff55');
-            grad.addColorStop(0.75, '#ffff00');
-            grad.addColorStop(1, '#ff0000');
-            ctx.fillStyle = grad;
-            ctx.fillRect(24, 90, 38, 290);
+            grad.addColorStop(0, '#0000ff'); grad.addColorStop(0.25, '#00aaff');
+            grad.addColorStop(0.5, '#00ff55'); grad.addColorStop(0.75, '#ffff00'); grad.addColorStop(1, '#ff0000');
+            ctx.fillStyle = grad; ctx.fillRect(24, 90, 38, 290);
 
-            ctx.fillStyle = '#e2e8f0';
-            ctx.font = '600 20px monospace';
+            ctx.fillStyle = '#e2e8f0'; ctx.font = '600 20px monospace';
             ctx.fillText(scaleMax.toFixed(1), 76, 108);
             ctx.fillText((scaleMax * 0.5).toFixed(1), 76, 240);
             ctx.fillText('0.0', 76, 380);
-
-            ctx.fillStyle = fos < 1 ? '#f87171' : '#34d399';
-            ctx.font = 'bold 22px monospace';
+            ctx.fillStyle = fos < 1 ? '#f87171' : '#34d399'; ctx.font = 'bold 22px monospace';
             ctx.fillText(`FOS: ${fos.toFixed(2)}`, 24, 435);
-            ctx.fillStyle = '#fbbf24';
-            ctx.fillText(`σ: ${maxStress.toFixed(1)}`, 24, 472);
+            ctx.fillStyle = '#fbbf24'; ctx.fillText(`σ: ${maxStress.toFixed(1)}`, 24, 472);
             vrLegendTex.needsUpdate = true;
         }
         createVRUIPanel();
 
-        // Контроллеры Meta Quest 3S Touch Plus
         const raycaster = new THREE.Raycaster();
         const tempMatrix = new THREE.Matrix4();
         let grabbedByController = null;
@@ -1379,12 +1497,10 @@
 
         function setupController(idx) {
             const ctrl = renderer.xr.getController(idx);
-            const rayGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -2.5)]);
-            const rayMat = new THREE.LineBasicMaterial({ color: idx === 0 ? 0x38bdf8 : 0xf472b6 });
-            const rayLine = new THREE.Line(rayGeo, rayMat);
-            ctrl.add(rayLine);
-
-            // Стильный 3D-корпус рукоятки контроллера
+            ctrl.add(new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -2.5)]),
+                new THREE.LineBasicMaterial({ color: idx === 0 ? 0x38bdf8 : 0xf472b6 })
+            ));
             const gripMesh = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.016, 0.02, 0.11, 12),
                 new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
@@ -1399,8 +1515,8 @@
             scene.add(ctrl);
             return ctrl;
         }
-        const controller0 = setupController(0);
-        const controller1 = setupController(1);
+        setupController(0);
+        setupController(1);
 
         function startGrab(ctrl) {
             grabbedByController = ctrl;
@@ -1412,11 +1528,9 @@
             tempMatrix.identity().extractRotation(ctrl.matrixWorld);
             raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
             raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
-
             const hits = raycaster.intersectObject(vrPanelMesh);
             if (hits.length > 0 && hits[0].uv) {
-                const px = hits[0].uv.x * 512;
-                const py = (1 - hits[0].uv.y) * 640;
+                const px = hits[0].uv.x * 512, py = (1 - hits[0].uv.y) * 640;
                 for (const b of vrUIButtons) {
                     if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
                         handleVRButton(b.id);
@@ -1430,17 +1544,11 @@
         function handleVRButton(id) {
             if (id === 'play') document.getElementById('btn-play').click();
             else if (id === 'fea') {
-                const chk = document.getElementById('chk-fea-enable');
-                chk.checked = !chk.checked;
-                chk.dispatchEvent(new Event('change'));
+                const c = document.getElementById('chk-fea-enable');
+                c.checked = !c.checked; c.dispatchEvent(new Event('change'));
             } else if (id === 'wire') {
-                const chk = document.getElementById('chk-fea-wire');
-                chk.checked = !chk.checked;
-                chk.dispatchEvent(new Event('change'));
-            } else if (id === 'vec') {
-                const chk = document.getElementById('chk-fea-vectors');
-                chk.checked = !chk.checked;
-                chk.dispatchEvent(new Event('change'));
+                const c = document.getElementById('chk-fea-wire');
+                c.checked = !c.checked; c.dispatchEvent(new Event('change'));
             } else if (id === 'expPlus' || id === 'expMin') {
                 const sl = document.getElementById('slider-explode');
                 sl.value = Math.max(0, Math.min(100, parseInt(sl.value, 10) + (id === 'expPlus' ? 25 : -25)));
@@ -1465,8 +1573,7 @@
             if (!session) return;
             for (const src of session.inputSources) {
                 if (!src.gamepad) continue;
-                const axes = src.gamepad.axes;
-                const btns = src.gamepad.buttons;
+                const axes = src.gamepad.axes, btns = src.gamepad.buttons;
                 if (src.handedness === 'left' && axes.length >= 4) {
                     if (Math.abs(axes[3]) > 0.18) {
                         state.explode = Math.max(0, Math.min(100, state.explode - axes[3] * dt * 65));
@@ -1480,52 +1587,39 @@
                         const s = Math.max(0.008, Math.min(0.08, rigGroup.scale.x * (1 - axes[3] * dt * 1.2)));
                         rigGroup.scale.setScalar(s);
                     }
-                    if (Math.abs(axes[2]) > 0.18) {
-                        rigGroup.rotation.y += axes[2] * dt * 1.8;
-                    }
+                    if (Math.abs(axes[2]) > 0.18) rigGroup.rotation.y += axes[2] * dt * 1.8;
                 }
-                // A/X -> FEA, B/Y -> Play/Pause
-                if (btns[4] && btns[4].pressed && !prevBtnA) { handleVRButton('fea'); }
-                if (btns[5] && btns[5].pressed && !prevBtnB) { handleVRButton('play'); }
+                if (btns[4] && btns[4].pressed && !prevBtnA) handleVRButton('fea');
+                if (btns[5] && btns[5].pressed && !prevBtnB) handleVRButton('play');
                 if (btns[4]) prevBtnA = btns[4].pressed;
                 if (btns[5]) prevBtnB = btns[5].pressed;
             }
         }
 
         async function launchXR(mode) {
-            if (!navigator.xr) {
-                document.getElementById('xr-modal').classList.remove('hidden');
-                return;
-            }
+            if (!navigator.xr) { document.getElementById('xr-modal').classList.remove('hidden'); return; }
             try {
-                const supported = await navigator.xr.isSessionSupported(mode);
-                if (!supported) {
+                if (!(await navigator.xr.isSessionSupported(mode))) {
                     document.getElementById('xr-modal').classList.remove('hidden');
                     return;
                 }
                 isMRSession = (mode === 'immersive-ar');
-                const session = await navigator.xr.requestSession(mode, {
-                    optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
-                });
+                const session = await navigator.xr.requestSession(mode, { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
                 renderer.xr.setReferenceSpaceType('local-floor');
                 await renderer.xr.setSession(session);
-            } catch (err) {
+            } catch {
                 document.getElementById('xr-modal').classList.remove('hidden');
             }
         }
 
         renderer.xr.addEventListener('sessionstart', () => {
-            // Автоматический настольный масштаб (~0.38 м) на уровне груди перед пользователем
             rigGroup.scale.setScalar(0.022);
             rigGroup.position.set(0, 1.28, -0.65);
             rigGroup.rotation.set(0, 0, 0);
-            feaUniforms.uHotspotRad.value = 1.35 * 0.022;
+            feaUniforms.uHotspotRad.value = 1.25 * 0.022;
             vrPanelMesh.visible = true;
             vrLegendMesh.visible = state.feaEnabled;
-            if (isMRSession) {
-                scene.background = null;
-                gridHelper.visible = false;
-            }
+            if (isMRSession) { scene.background = null; gridHelper.visible = false; }
             redrawVRPanel();
         });
 
@@ -1533,7 +1627,7 @@
             rigGroup.scale.setScalar(1);
             rigGroup.position.set(0, 0, 0);
             rigGroup.rotation.set(0, 0, 0);
-            feaUniforms.uHotspotRad.value = 1.35;
+            feaUniforms.uHotspotRad.value = 1.25;
             vrPanelMesh.visible = false;
             vrLegendMesh.visible = false;
             scene.background = desktopBgColor.clone();
@@ -1542,13 +1636,13 @@
         });
 
         // =========================================================================
-        // 9. UI-ОБРАБОТЧИКИ И ПРЕСЕТЫ
+        // 9. UI-ОБРАБОТЧИКИ И РАКУРСЫ КАМЕРЫ
         // =========================================================================
         const PRESETS = {
-            cad:     { carrier:'#1464b8', ring1:'#0a3b75', green:'#5fb318', orange:'#c96a12', purple:'#b814b8', red:'#b81212', pins:'#181818', r:0.35, m:0.14 },
-            print3d: { carrier:'#39b825', ring1:'#1ea6a6', green:'#2cb5a0', orange:'#5fd432', purple:'#1f8a8a', red:'#1e2229', pins:'#141414', r:0.55, m:0.05 },
-            metal:   { carrier:'#64748b', ring1:'#334155', green:'#d4af37', orange:'#b87333', purple:'#94a3b8', red:'#9a3412', pins:'#1e293b', r:0.22, m:0.82 },
-            neon:    { carrier:'#1e1b4b', ring1:'#0f172a', green:'#00ffaa', orange:'#ff9900', purple:'#d946ef', red:'#ff2a5f', pins:'#38bdf8', r:0.28, m:0.35 }
+            cad:     { carrier:'#1464b8', ring1:'#0a3b75', green:'#5fb318', orange:'#d96b12', purple:'#b814b8', red:'#b81212', pins:'#181818', r:0.30, m:0.14 },
+            print3d: { carrier:'#39b825', ring1:'#1ea6a6', green:'#2cb5a0', orange:'#45c92b', purple:'#1f8a8a', red:'#1e2229', pins:'#141414', r:0.48, m:0.05 },
+            metal:   { carrier:'#64748b', ring1:'#334155', green:'#d4af37', orange:'#b87333', purple:'#94a3b8', red:'#9a3412', pins:'#1e293b', r:0.20, m:0.85 },
+            neon:    { carrier:'#1e1b4b', ring1:'#0f172a', green:'#00ffaa', orange:'#ff8800', purple:'#d946ef', red:'#ff2a5f', pins:'#38bdf8', r:0.26, m:0.35 }
         };
 
         document.getElementById('btn-enter-vr').addEventListener('click', () => launchXR('immersive-vr'));
@@ -1602,7 +1696,13 @@
             document.getElementById('val-explode').textContent = `${state.explode}%`;
             applyExplodedView(state.explode);
         });
-        document.getElementById('chk-ghost').addEventListener('change', (e) => { state.ghost = e.target.checked; applyGhostMode(); });
+        document.getElementById('chk-ghost').addEventListener('change', (e) => {
+            state.ghost = e.target.checked;
+            materials.carrier.transparent = state.ghost;
+            materials.carrier.opacity = state.ghost ? 0.30 : 1.0;
+            materials.carrier.depthWrite = !state.ghost;
+            materials.carrier.needsUpdate = true;
+        });
         document.getElementById('chk-grid').addEventListener('change', (e) => { gridHelper.visible = e.target.checked; });
         document.getElementById('btn-reset-angle').addEventListener('click', () => {
             state.inputAngle = 0;
@@ -1610,7 +1710,6 @@
             applyKinematics();
         });
 
-        // FEA обработчики
         document.getElementById('chk-fea-enable').addEventListener('change', (e) => { state.feaEnabled = e.target.checked; updateFEACalculation(); });
         document.getElementById('slider-torque').addEventListener('input', (e) => {
             state.torqueNm = parseFloat(e.target.value);
@@ -1622,7 +1721,6 @@
         document.getElementById('chk-fea-wire').addEventListener('change', (e) => { state.feaWire = e.target.checked; updateFEACalculation(); });
         document.getElementById('chk-fea-vectors').addEventListener('change', (e) => { state.feaVectors = e.target.checked; updateFEACalculation(); });
 
-        // Траектории
         document.getElementById('select-trail-mode').addEventListener('change', (e) => { state.trailMode = e.target.value; applyTrailMode(state.trailMode); });
         document.getElementById('slider-trail-len').addEventListener('input', (e) => {
             activeTrailLimit = parseInt(e.target.value, 10);
@@ -1631,7 +1729,6 @@
         });
         document.getElementById('btn-clear-trails').addEventListener('click', () => allTrails.forEach(t => t.clear()));
 
-        // Цвета
         document.querySelectorAll('.preset-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const p = PRESETS[btn.dataset.preset];
@@ -1647,22 +1744,22 @@
             document.getElementById(`col-${k}`).addEventListener('input', (e) => materials[k].color.set(e.target.value));
         });
 
-        // Ракурсы камеры
         let camTargetPos = null;
+        let camLookTarget = new THREE.Vector3(0, 0, 0);
         document.querySelectorAll('.cam-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const m = btn.dataset.cam;
-                if (m === 'iso')   camTargetPos = new THREE.Vector3(16, 11, 22);
-                if (m === 'front') camTargetPos = new THREE.Vector3(0, 0, 27);
-                if (m === 'back')  camTargetPos = new THREE.Vector3(0, 0, -27);
-                if (m === 'side')  camTargetPos = new THREE.Vector3(27, 0, 0);
-                controls.target.set(0, 0, 0);
+                if (m === 'iso')     { camTargetPos = new THREE.Vector3(14, 9.5, 20); camLookTarget.set(0, 0, 0); }
+                if (m === 'front')   { camTargetPos = new THREE.Vector3(0, 0, 26);    camLookTarget.set(0, 0, 0); }
+                if (m === 'closeup') { camTargetPos = new THREE.Vector3(1.8, 6.2, 9.8); camLookTarget.set(0, 5.2, 1.2); }
+                if (m === 'back')    { camTargetPos = new THREE.Vector3(0, 0, -26);   camLookTarget.set(0, 0, 0); }
+                if (m === 'side')    { camTargetPos = new THREE.Vector3(26, 0, 0);    camLookTarget.set(0, 0, 0); }
             });
         });
         controls.addEventListener('start', () => { camTargetPos = null; });
 
         // =========================================================================
-        // 10. ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ (COMPATIBLE WITH WEBXR SETANIMATIONLOOP)
+        // 10. ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ
         // =========================================================================
         const clock = new THREE.Clock();
         const tempVec = new THREE.Vector3();
@@ -1670,32 +1767,24 @@
 
         renderer.setAnimationLoop(() => {
             const dt = Math.min(clock.getDelta(), 0.05);
-
-            if (state.playing) {
-                state.inputAngle += dt * 0.48 * state.speed * state.direction;
-            }
+            if (state.playing) state.inputAngle += dt * 0.45 * state.speed * state.direction;
             applyKinematics();
 
-            // Захват модели контроллером в VR
             if (grabbedByController) {
                 const m = new THREE.Matrix4().multiplyMatrices(grabbedByController.matrixWorld, grabOffsetMatrix);
                 m.decompose(rigGroup.position, rigGroup.quaternion, rigGroup.scale);
-                feaUniforms.uHotspotRad.value = 1.35 * rigGroup.scale.x;
+                feaUniforms.uHotspotRad.value = 1.25 * rigGroup.scale.x;
             }
-            if (renderer.xr.isPresenting) {
-                pollXRGamepads(dt);
-            }
+            if (renderer.xr.isPresenting) pollXRGamepads(dt);
 
             scene.updateMatrixWorld(true);
 
-            // Обновляем мировые координаты 12 горячих точек зацепления для шейдера SolidWorks FEA
             if (state.feaEnabled) {
                 for (let i = 0; i < HOTSPOT_COUNT; i++) {
                     hotspotAnchors[i].getWorldPosition(feaUniforms.uHotspots.value[i]);
                 }
             }
 
-            // Обновляем траектории
             invRigMat.copy(rigGroup.matrixWorld).invert();
             for (let i = 0; i < allTrails.length; i++) {
                 allTrails[i].update(tempVec, invRigMat);
@@ -1703,7 +1792,8 @@
 
             if (camTargetPos && !renderer.xr.isPresenting) {
                 camera.position.lerp(camTargetPos, 0.1);
-                if (camera.position.distanceTo(camTargetPos) < 0.1) camTargetPos = null;
+                controls.target.lerp(camLookTarget, 0.1);
+                if (camera.position.distanceTo(camTargetPos) < 0.08) camTargetPos = null;
             }
 
             controls.update();
@@ -1716,7 +1806,6 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        // Инициализация
         applyKinematics();
         updateFEACalculation();
     </script>
