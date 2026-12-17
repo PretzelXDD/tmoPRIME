@@ -129,6 +129,12 @@
         <button id="btn-enter-vr" class="w-full glass-panel hover:bg-indigo-600/80 border-indigo-400/40 rounded-xl px-3 py-2 text-xs font-semibold text-white transition flex items-center justify-center gap-2">
             <span>🥽</span> <span>Войти в VR (Quest 3S)</span>
         </button>
+
+        <!-- Индикатор активных экспериментальных функций с быстрым откатом -->
+        <div id="exp-active-pill" class="hidden glass-panel border-fuchsia-400/40 bg-fuchsia-950/50 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-fuchsia-200 font-medium">🧪 Активно: <b id="exp-active-count" class="font-mono-tech text-white">0</b></span>
+            <button id="btn-exp-quick-rollback" class="px-2 py-0.5 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 border border-rose-400/40 text-rose-100 font-semibold text-[10px] transition">↺ Откатить</button>
+        </div>
     </div>
 
     <!-- КНОПКА СВОРАЧИВАНИЯ ПАНЕЛИ -->
@@ -185,11 +191,12 @@
 
     <!-- ГЛАВНАЯ БОКОВАЯ ПАНЕЛЬ УПРАВЛЕНИЯ -->
     <aside id="control-panel" class="fixed top-16 right-3 bottom-16 z-20 w-[315px] max-w-[calc(100vw-24px)] glass-panel rounded-2xl flex flex-col overflow-hidden transition-all duration-300 origin-top-right">
-        <div class="grid grid-cols-4 border-b border-white/10 p-1.5 gap-1 bg-black/25 shrink-0">
-            <button data-tab="control" class="tab-btn py-2 rounded-xl text-[11px] font-semibold transition bg-sky-500 text-slate-950">Механика</button>
-            <button data-tab="fea" class="tab-btn py-2 rounded-xl text-[11px] font-semibold transition text-slate-300 hover:bg-white/10">Нагрузки</button>
-            <button data-tab="trails" class="tab-btn py-2 rounded-xl text-[11px] font-semibold transition text-slate-300 hover:bg-white/10">Траектории</button>
-            <button data-tab="colors" class="tab-btn py-2 rounded-xl text-[11px] font-semibold transition text-slate-300 hover:bg-white/10">Цвета</button>
+        <div class="grid grid-cols-5 border-b border-white/10 p-1.5 gap-1 bg-black/25 shrink-0">
+            <button data-tab="control" class="tab-btn py-2 rounded-xl text-[10px] font-semibold transition bg-sky-500 text-slate-950">Мех.</button>
+            <button data-tab="fea" class="tab-btn py-2 rounded-xl text-[10px] font-semibold transition text-slate-300 hover:bg-white/10">FEA</button>
+            <button data-tab="trails" class="tab-btn py-2 rounded-xl text-[10px] font-semibold transition text-slate-300 hover:bg-white/10">След</button>
+            <button data-tab="colors" class="tab-btn py-2 rounded-xl text-[10px] font-semibold transition text-slate-300 hover:bg-white/10">Цвет</button>
+            <button data-tab="exp" class="tab-btn py-2 rounded-xl text-[10px] font-semibold transition text-fuchsia-300 hover:bg-fuchsia-500/20">🧪Лаб</button>
         </div>
 
         <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
@@ -365,6 +372,139 @@
                     <div class="flex items-center justify-between"><span>Валы и трубка</span><input type="color" id="col-pins" value="#181818"></div>
                 </div>
             </div>
+
+            <!-- ВКЛАДКА 5: ЭКСПЕРИМЕНТАЛЬНЫЕ ФУНКЦИИ (С ПОЛНЫМ ОТКАТОМ) -->
+            <div id="tab-exp" class="tab-content hidden space-y-3.5">
+                <div class="p-3 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/35 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold text-fuchsia-200">🧪 Экспериментальные</div>
+                            <div class="text-[10px] text-slate-300">Изолированные модули с откатом</div>
+                        </div>
+                        <button id="btn-exp-rollback" class="px-2.5 py-1.5 rounded-lg bg-rose-500/25 hover:bg-rose-500/45 border border-rose-400/40 text-rose-100 text-[10px] font-semibold transition shrink-0">
+                            ↺ Откатить всё
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. Интерактивный щуп напряжений (Probe Tool) -->
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <div>
+                            <div class="text-xs font-semibold text-white">🔍 Щуп напряжений (Probe)</div>
+                            <div class="text-[10px] text-slate-400">Наведение и клик по зубу для замера σ</div>
+                        </div>
+                        <input id="chk-exp-probe" type="checkbox" class="w-4 h-4 accent-fuchsia-400 cursor-pointer">
+                    </label>
+                </div>
+
+                <!-- 2. Динамическое сечение (Clipping Plane) -->
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2.5">
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <div>
+                            <div class="text-xs font-semibold text-white">✂️ Динамическое сечение</div>
+                            <div class="text-[10px] text-slate-400">Живой CAD-разрез по осям X / Y / Z</div>
+                        </div>
+                        <input id="chk-exp-clip" type="checkbox" class="w-4 h-4 accent-fuchsia-400 cursor-pointer">
+                    </label>
+                    <div id="clip-controls" class="hidden space-y-2 pt-2 border-t border-white/10">
+                        <div class="grid grid-cols-4 gap-1">
+                            <button data-axis="x" class="clip-axis-btn py-1 rounded-lg bg-fuchsia-500 text-slate-950 text-[10px] font-bold transition">Ось X</button>
+                            <button data-axis="y" class="clip-axis-btn py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-semibold transition">Ось Y</button>
+                            <button data-axis="z" class="clip-axis-btn py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-semibold transition">Ось Z</button>
+                            <button id="btn-clip-flip" class="py-1 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 text-[10px] font-semibold transition" title="Отразить сторону разреза">⇄ ±</button>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px]">
+                                <span class="text-slate-300">Смещение плоскости</span>
+                                <span id="val-clip-pos" class="font-mono-tech text-fuchsia-300">0.0 мм</span>
+                            </div>
+                            <input id="slider-clip-pos" type="range" min="-9.5" max="9.5" step="0.1" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Упругая деформация в режиме FEA -->
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <div>
+                            <div class="text-xs font-semibold text-white">🌊 Упругая деформация FEA</div>
+                            <div class="text-[10px] text-slate-400">Визуальный прогиб зубьев под моментом</div>
+                        </div>
+                        <input id="chk-exp-deform" type="checkbox" class="w-4 h-4 accent-fuchsia-400 cursor-pointer">
+                    </label>
+                    <div id="deform-controls" class="hidden space-y-1 pt-2 border-t border-white/10">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-slate-300">Масштаб деформации</span>
+                            <span id="val-deform-scale" class="font-mono-tech text-amber-300">60×</span>
+                        </div>
+                        <input id="slider-deform-scale" type="range" min="10" max="200" step="10" value="60">
+                    </div>
+                </div>
+
+                <!-- 4. Динамометр: RPM, Мощность и Ручной привод -->
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2.5">
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <div>
+                            <div class="text-xs font-semibold text-white">⚡ Динамометр и ручной ход</div>
+                            <div class="text-[10px] text-slate-400">Обороты (RPM), Вт, ресурс и ручной угол</div>
+                        </div>
+                        <input id="chk-exp-dyno" type="checkbox" class="w-4 h-4 accent-fuchsia-400 cursor-pointer">
+                    </label>
+                    <div id="dyno-controls" class="hidden space-y-2.5 pt-2 border-t border-white/10">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[11px]">
+                                <span class="text-slate-300">Входные обороты</span>
+                                <span id="val-dyno-rpm" class="font-mono-tech text-sky-300">120 об/мин</span>
+                            </div>
+                            <input id="slider-dyno-rpm" type="range" min="10" max="600" step="10" value="120">
+                        </div>
+                        <div id="dyno-readout" class="grid grid-cols-2 gap-1.5 text-[10px] font-mono-tech bg-black/30 p-2 rounded-lg border border-white/10 text-slate-300"></div>
+                        <label class="flex items-center justify-between cursor-pointer text-[11px] pt-1">
+                            <span class="text-slate-200">🖐 Ручной привод (ползунок)</span>
+                            <input id="chk-exp-manual" type="checkbox" class="w-4 h-4 accent-amber-400 cursor-pointer">
+                        </label>
+                        <div id="manual-controls" class="hidden space-y-1">
+                            <div class="flex justify-between text-[11px]">
+                                <span class="text-slate-300">Угол входа</span>
+                                <span id="val-manual-angle" class="font-mono-tech text-amber-300">0°</span>
+                            </div>
+                            <input id="slider-manual-angle" type="range" min="0" max="720" step="1" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Процедурный звук редуктора (Web Audio API) -->
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <div>
+                            <div class="text-xs font-semibold text-white">🔊 Звук шестерён (синтез)</div>
+                            <div class="text-[10px] text-slate-400">Зависит от скорости, материала и FOS</div>
+                        </div>
+                        <input id="chk-exp-audio" type="checkbox" class="w-4 h-4 accent-fuchsia-400 cursor-pointer">
+                    </label>
+                    <div id="audio-controls" class="hidden space-y-1 pt-2 border-t border-white/10">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-slate-300">Громкость</span>
+                            <span id="val-audio-vol" class="font-mono-tech text-emerald-300">35%</span>
+                        </div>
+                        <input id="slider-audio-vol" type="range" min="5" max="100" step="5" value="35">
+                    </div>
+                </div>
+
+                <!-- 6. Экспорт 3D (STL) и отчёта (CSV) -->
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+                    <div class="text-xs font-semibold text-white">💾 Экспорт 3D и расчётов</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-exp-stl" class="py-2 px-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-200 text-[11px] font-semibold transition">
+                            📦 Скачать STL
+                        </button>
+                        <button id="btn-exp-csv" class="py-2 px-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/35 text-emerald-200 text-[11px] font-semibold transition">
+                            📄 Отчёт CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </aside>
 
@@ -381,6 +521,20 @@
 
     <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ (TOAST) -->
     <div id="app-toast" class="pointer-events-none fixed bottom-16 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-xl px-3.5 py-1.5 text-xs font-medium text-sky-200 opacity-0 translate-y-2 transition-all duration-200"></div>
+
+    <!-- ВЫНОСКА ЩУПА НАПРЯЖЕНИЙ (PROBE TOOL) -->
+    <div id="probe-tooltip" class="hidden pointer-events-none fixed z-40 glass-panel border-cyan-400/50 rounded-xl p-2.5 w-[210px] text-[11px] shadow-2xl">
+        <div class="flex items-center justify-between gap-1.5 border-b border-white/10 pb-1 mb-1.5">
+            <span id="probe-name" class="font-bold text-cyan-300 truncate">Деталь</span>
+            <span id="probe-pin-badge" class="hidden text-[9px] px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-200 font-semibold shrink-0">📌 PIN</span>
+        </div>
+        <div class="space-y-0.5 font-mono-tech text-[10px]">
+            <div class="flex justify-between"><span class="text-slate-400">В точке σ_vM:</span><span id="probe-local" class="text-white font-bold">0.0 МПа</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Пик узла:</span><span id="probe-max" class="text-amber-300">0.0 МПа</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Сила F_t:</span><span id="probe-ft" class="text-sky-300">0.0 Н</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Запас FOS:</span><span id="probe-fos" class="text-emerald-400 font-bold">0.00</span></div>
+        </div>
+    </div>
 
     <!-- МОДАЛЬНОЕ ОКНО WEBXR -->
     <div id="xr-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -567,13 +721,15 @@
         const feaGlobalUniforms = {
             uFeaEnabled:    { value: 0.0 },
             uFeaDiscrete:   { value: 1.0 },
-            uInvRootMatrix: { value: new THREE.Matrix4() }
+            uInvRootMatrix: { value: new THREE.Matrix4() },
+            uDeformAmp:     { value: 0.0 },
+            uDeformPhase:   { value: 0.0 }
         };
 
         /**
          * Внедряет динамическую карту напряжений von Mises (SolidWorks FEA)
          * в PBR-шейдер Three.js. Учитывает полную ширину венца (uFaceHalfW),
-         * компенсацию разнесённого вида (uPartExplodeZ) и зону перегрузки выше σ_т.
+         * компенсацию разнесённого вида (uPartExplodeZ), упругую деформацию и зону перегрузки выше σ_т.
          */
         function attachFEAShader(mat, { maxHotspots, radius, faceHalfW = 0.45, zBias = 0.85 }) {
             const stageData = {
@@ -585,11 +741,13 @@
                 uBaseStress:   { value: 0.03 }
             };
             mat.userData.fea = stageData;
-            mat.customProgramCacheKey = () => `sw-fea-vonmises-v3-${maxHotspots}`;
+            mat.customProgramCacheKey = () => `sw-fea-vonmises-v4-${maxHotspots}`;
             mat.onBeforeCompile = (shader) => {
                 shader.uniforms.uFeaEnabled    = feaGlobalUniforms.uFeaEnabled;
                 shader.uniforms.uFeaDiscrete   = feaGlobalUniforms.uFeaDiscrete;
                 shader.uniforms.uInvRootMatrix = feaGlobalUniforms.uInvRootMatrix;
+                shader.uniforms.uDeformAmp     = feaGlobalUniforms.uDeformAmp;
+                shader.uniforms.uDeformPhase   = feaGlobalUniforms.uDeformPhase;
                 shader.uniforms.uHotspots      = stageData.uHotspots;
                 shader.uniforms.uHotspotRad    = stageData.uHotspotRad;
                 shader.uniforms.uFaceHalfW     = stageData.uFaceHalfW;
@@ -601,7 +759,22 @@
                     .replace(
                         '#include <common>',
                         `#include <common>
-                        varying vec3 vFeaWorldPos;`
+                        varying vec3 vFeaWorldPos;
+                        uniform float uDeformAmp;
+                        uniform float uDeformPhase;`
+                    )
+                    .replace(
+                        '#include <begin_vertex>',
+                        `#include <begin_vertex>
+                        if (uDeformAmp > 0.0001) {
+                            float rXY = length(transformed.xy);
+                            float ang = atan(transformed.y, transformed.x + 0.00001);
+                            float twist = clamp(uDeformAmp * 0.042 * rXY * (1.0 + 0.16 * sin(uDeformPhase + ang * 6.0)), -0.32, 0.32);
+                            float cs = cos(twist);
+                            float sn = sin(twist);
+                            transformed.xy = vec2(transformed.x * cs - transformed.y * sn, transformed.x * sn + transformed.y * cs);
+                            transformed.z += sin(uDeformPhase * 1.2 + rXY * 1.6) * clamp(uDeformAmp * 0.012 * rXY, -0.18, 0.18);
+                        }`
                     )
                     .replace(
                         '#include <project_vertex>',
@@ -681,6 +854,8 @@
         };
 
         const wireframeMeshes = [];
+        const probeableMeshes = [];
+        const clippableMaterials = Object.values(materials);
         const feaWireMaterial = new THREE.MeshBasicMaterial({
             color: 0x0f172a,
             wireframe: true,
@@ -688,10 +863,14 @@
             opacity: 0.35
         });
 
-        function makePartMesh(geo, mat, addWire = true) {
+        function makePartMesh(geo, mat, addWire = true, partIndex = -1) {
             const mesh = new THREE.Mesh(geo, mat);
             mesh.castShadow = true;
             mesh.receiveShadow = true;
+            if (partIndex >= 0) {
+                mesh.userData.partIndex = partIndex;
+                probeableMeshes.push(mesh);
+            }
             if (addWire) {
                 const wire = new THREE.Mesh(geo, feaWireMaterial);
                 wire.visible = false;
@@ -1151,7 +1330,7 @@
         // --- Внешнее тёмно-синее кольцо Z=66 (z = -0.58) ---
         const ring2Group = new THREE.Group();
         ring2Group.position.z = -0.58;
-        const ring2Mesh = makePartMesh(geoRing2, materials.ring1);
+        const ring2Mesh = makePartMesh(geoRing2, materials.ring1, true, 4);
         ring2Mesh.rotation.z = Math.PI / 2;
         ring2Group.add(ring2Mesh);
         rootGroup.add(ring2Group);
@@ -1159,7 +1338,7 @@
         // --- Центральное фиолетовое солнце Z=18 (z = -0.58) ---
         const sun2Group = new THREE.Group();
         sun2Group.position.z = -0.58;
-        const sun2Mesh = makePartMesh(geoSun2, materials.purple);
+        const sun2Mesh = makePartMesh(geoSun2, materials.purple, true, 2);
         sun2Mesh.rotation.z = Math.PI / 2 + Math.PI / 18;
         sun2Group.add(sun2Mesh);
         rootGroup.add(sun2Group);
@@ -1167,7 +1346,7 @@
         // --- Центральное КРАСНОЕ солнце Z=12 (z = -1.62) + ТОНКАЯ ВЫХОДНАЯ ТРУБКА ---
         const redSunGroup = new THREE.Group();
         redSunGroup.position.z = -1.62;
-        const redSunMesh = makePartMesh(geoRedSun, materials.red);
+        const redSunMesh = makePartMesh(geoRedSun, materials.red, true, 0);
         redSunMesh.rotation.z = Math.PI / 2 + Math.PI / 12;
         redSunGroup.add(redSunMesh);
 
@@ -1196,7 +1375,7 @@
         const carrier1Group = new THREE.Group();
         rootGroup.add(carrier1Group);
 
-        const backplateMesh = makePartMesh(geoBackplate, materials.carrier);
+        const backplateMesh = makePartMesh(geoBackplate, materials.carrier, true, 7);
         backplateMesh.position.z = 0.28;
         carrier1Group.add(backplateMesh);
 
@@ -1215,7 +1394,7 @@
             carrier1Group.add(lobeGroup);
 
             // 1. Чаша синего корпуса с внутренними эвольвентными зубьями Z=50 (z = +1.20)
-            const bowlMesh = makePartMesh(geoBowlWall, materials.carrier);
+            const bowlMesh = makePartMesh(geoBowlWall, materials.carrier, true, 7);
             bowlMesh.position.z = 1.20;
             lobeGroup.add(bowlMesh);
 
@@ -1234,7 +1413,7 @@
             // 3. Фиолетовый сателлит Z=24 (z = -0.58) с подшипником
             const p2Wrap = new THREE.Group();
             p2Wrap.position.z = -0.58;
-            p2Wrap.add(makePartMesh(geoPlanet2, materials.purple));
+            p2Wrap.add(makePartMesh(geoPlanet2, materials.purple, true, 3));
             p2Wrap.add(createDetailedBearing(0.24, 0.56, 0.44));
             lobeGroup.add(p2Wrap);
             purplePlanets.push(p2Wrap);
@@ -1242,14 +1421,14 @@
             // 4. Большое КРАСНОЕ колесо Z=44 (z = -1.62) — СПЛОШНАЯ СТУПИЦА БЕЗ ПРОСВЕТОВ
             const redWrap = new THREE.Group();
             redWrap.position.z = -1.62;
-            redWrap.add(makePartMesh(geoRedSat, materials.red));
+            redWrap.add(makePartMesh(geoRedSat, materials.red, true, 1));
             lobeGroup.add(redWrap);
             redPlanets.push(redWrap);
 
             // 5. Малое зелёное солнце Z=10 (z = +1.46)
             const s1Wrap = new THREE.Group();
             s1Wrap.position.z = 1.46;
-            const s1Mesh = makePartMesh(geoSun1, materials.greenSun);
+            const s1Mesh = makePartMesh(geoSun1, materials.greenSun, true, 5);
             // Z_p1 = 20 (чётное) -> зуб сателлита на 0° смотрит во впадину венца, а на 180° — зуб во впадину солнца
             s1Mesh.rotation.z = Math.PI / 10;
             s1Wrap.add(s1Mesh);
@@ -1259,7 +1438,7 @@
             // 6. ОРИГИНАЛЬНОЕ ОРАНЖЕВОЕ ВОДИЛО (z = +0.72) с 3 реальными отверстиями и подшипниками заподлицо
             const subCarrierWrap = new THREE.Group();
             subCarrierWrap.position.z = 0.72;
-            subCarrierWrap.add(makePartMesh(geoOrangeCar, materials.orange));
+            subCarrierWrap.add(makePartMesh(geoOrangeCar, materials.orange, true, 8));
             lobeGroup.add(subCarrierWrap);
             orangeCarriers.push(subCarrierWrap);
 
@@ -1281,7 +1460,7 @@
 
                 const p1Spin = new THREE.Group();
                 p1Spin.rotation.z = phaseOffset;
-                p1Spin.add(makePartMesh(geoPlanet1, materials.greenPlanet));
+                p1Spin.add(makePartMesh(geoPlanet1, materials.greenPlanet, true, 6));
 
                 // Чёрный выступающий стержень сателлита (входит в сквозное отверстие водила и подшипника)
                 const pinGeo = new THREE.CylinderGeometry(0.18, 0.18, 3.4, 16);
@@ -1495,6 +1674,10 @@
             bowlTooth: 0.35, carrierHub: 0.2
         };
 
+        let lastCalcResult = null;
+        let lastScaleMax = 36;
+        let syncExpWithFEA = () => {};
+
         /**
          * Полный инженерный расчёт по ступеням (1 ед. сцены = 10 мм).
          */
@@ -1661,212 +1844,239 @@
                 ? mat.yieldMPa
                 : Math.max(1.0, maxStressMPa);
 
-            // Допускаем значения > 1.0 (до 2.5), чтобы перегруженные зубья и корпуса реально краснели
-            const norm = (val) => Math.min(2.5, val / scaleMax);
-            feaStageNorm.redSun      = norm(parts[0].sigmaVM);
-            feaStageNorm.redHub      = norm(parts[1].sigmaVM * 0.65);
-            feaStageNorm.purpleIn    = norm(parts[2].sigmaVM);
-            feaStageNorm.purpleOut   = norm(parts[4].sigmaVM);
-            feaStageNorm.purpleHub   = norm(parts[3].sigmaVM * 0.65);
-            feaStageNorm.greenIn     = norm(parts[5].sigmaVM);
-            feaStageNorm.greenOut    = norm(parts[6].sigmaVM);
-            feaStageNorm.bowlTooth   = norm(parts[7].sigmaVM);
-            feaStageNorm.carrierHub  = norm(parts[7].sigmaVM * 0.55);
-            feaStageNorm.orangeBoss  = norm(parts[8].sigmaVM);
-            feaStageNorm.orangeHub   = norm(parts[8].sigmaVM * 0.68);
+            const norm = (val) => Math.min(2.4, Math.max(0, val / scaleMax));
 
-            feaGlobalUniforms.uFeaEnabled.value = state.feaEnabled ? 1.0 : 0.0;
+            lastCalcResult = res;
+            lastScaleMax = scaleMax;
+
+            feaStageNorm.redSun     = norm(parts[0].sigmaVM);
+            feaStageNorm.redHub     = norm(parts[1].sigmaVM * 0.72);
+            feaStageNorm.purpleIn   = norm(parts[2].sigmaVM);
+            feaStageNorm.purpleOut  = norm(parts[4].sigmaVM);
+            feaStageNorm.purpleHub  = norm(parts[3].sigmaVM * 0.65);
+            feaStageNorm.greenIn    = norm(parts[5].sigmaVM);
+            feaStageNorm.greenOut   = norm(parts[6].sigmaVM * 0.88);
+            feaStageNorm.orangeBoss = norm(parts[8].sigmaVM);
+            feaStageNorm.orangeHub  = norm(parts[8].sigmaVM * 0.60);
+            feaStageNorm.bowlTooth  = norm(parts[7].sigmaVM);
+            feaStageNorm.carrierHub = norm(parts[7].sigmaVM * 0.50);
+
+            // Обновление глобальных uniform-переменных GPU-шейдера FEA
+            feaGlobalUniforms.uFeaEnabled.value  = state.feaEnabled ? 1.0 : 0.0;
             feaGlobalUniforms.uFeaDiscrete.value = state.feaDiscrete ? 1.0 : 0.0;
 
-            // Фоновая (объёмная) нагруженность для каждой детали пропорциональна её собственной нагрузке
-            const bodyBase = (n) => Math.min(0.88, Math.max(0.02, n * 0.28));
-            materials.red.userData.fea.uBaseStress.value         = bodyBase(Math.max(feaStageNorm.redSun, feaStageNorm.redHub));
-            materials.purple.userData.fea.uBaseStress.value      = bodyBase(Math.max(feaStageNorm.purpleIn, feaStageNorm.purpleOut));
-            materials.ring1.userData.fea.uBaseStress.value       = bodyBase(feaStageNorm.purpleOut * 0.85);
-            materials.greenSun.userData.fea.uBaseStress.value    = bodyBase(feaStageNorm.greenIn);
-            materials.greenPlanet.userData.fea.uBaseStress.value = bodyBase(feaStageNorm.greenOut);
-            materials.carrier.userData.fea.uBaseStress.value     = bodyBase(feaStageNorm.bowlTooth * 0.72);
-            materials.orange.userData.fea.uBaseStress.value      = bodyBase(feaStageNorm.orangeBoss);
+            // Фоновая объёмная нагруженность каждой детали (чтобы при перегрузке светился и обод)
+            materials.red.userData.fea.uBaseStress.value         = Math.min(1.6, feaStageNorm.redSun * 0.32);
+            materials.purple.userData.fea.uBaseStress.value      = Math.min(1.6, feaStageNorm.purpleIn * 0.28);
+            materials.ring1.userData.fea.uBaseStress.value       = Math.min(1.4, feaStageNorm.purpleOut * 0.22);
+            materials.greenSun.userData.fea.uBaseStress.value    = Math.min(1.8, feaStageNorm.greenIn * 0.42);
+            materials.greenPlanet.userData.fea.uBaseStress.value = Math.min(1.8, feaStageNorm.greenOut * 0.34);
+            materials.orange.userData.fea.uBaseStress.value      = Math.min(1.6, feaStageNorm.orangeBoss * 0.30);
+            materials.carrier.userData.fea.uBaseStress.value     = Math.min(1.4, feaStageNorm.bowlTooth * 0.18);
 
-            document.getElementById('sw-legend-hud').classList.toggle('hidden', !state.feaEnabled);
-            document.getElementById('sw-mat-subtitle').textContent = state.feaScaleMode === 'yield'
-                ? `${mat.name} (верх = σ_т)`
-                : `${mat.name} (авто-макс)`;
-            document.getElementById('btn-toggle-scale-hud').textContent = state.feaScaleMode === 'yield' ? 'σ_т' : 'Авто';
-            document.getElementById('sw-colorbar').className = `w-5 rounded-md border border-white/25 relative shrink-0 ${state.feaDiscrete ? 'sw-colorbar-discrete' : 'sw-colorbar-smooth'}`;
-
-            document.getElementById('sw-lbl-100').textContent = state.feaScaleMode === 'yield' ? `≥${scaleMax.toFixed(1)}` : scaleMax.toFixed(1);
-            document.getElementById('sw-lbl-75').textContent  = (scaleMax * 0.75).toFixed(1);
-            document.getElementById('sw-lbl-50').textContent  = (scaleMax * 0.50).toFixed(1);
-            document.getElementById('sw-lbl-25').textContent  = (scaleMax * 0.25).toFixed(1);
-            document.getElementById('sw-val-max').textContent = `${maxStressMPa.toFixed(1)} МПа`;
-            document.getElementById('sw-val-tout').textContent = `${Tout.toFixed(1)} Н·м`;
-
-            const fosEl = document.getElementById('sw-val-fos');
-            fosEl.textContent = fos.toFixed(2);
-            fosEl.className = fos < 1.0 ? 'text-red-400 font-bold' : (fos < 1.5 ? 'text-amber-300 font-bold' : 'text-emerald-400 font-bold');
-            document.getElementById('sw-overload-badge').classList.toggle('hidden', fos >= 1.0);
-
-            const yMarker = document.getElementById('sw-yield-marker');
-            if (mat.yieldMPa <= scaleMax) {
-                yMarker.classList.remove('hidden');
-                yMarker.style.bottom = `${Math.min(98, (mat.yieldMPa / scaleMax) * 100)}%`;
-            } else {
-                yMarker.classList.add('hidden');
+            // Сетка КЭ (Wireframe)
+            const showWire = state.feaEnabled && state.feaWire;
+            for (let i = 0; i < wireframeMeshes.length; i++) {
+                wireframeMeshes[i].visible = showWire;
             }
 
+            // 3D-векторы сил и закреплений
             const showVec = state.feaEnabled && state.feaVectors;
             redVectorsGroup.visible = showVec;
             ringFixVectorsGroup.visible = showVec;
             redForceArrowsGroup.visible = showVec;
             purpleForceArrowsGroup.visible = showVec;
-            greenForceArrowsGroups.forEach(g => { g.visible = showVec; });
-            wireframeMeshes.forEach(w => { w.visible = state.feaWire; });
+            for (let i = 0; i < greenForceArrowsGroups.length; i++) {
+                greenForceArrowsGroups[i].visible = showVec;
+            }
+
+            // Легенда SolidWorks HUD
+            const legendEl = document.getElementById('sw-legend-hud');
+            if (state.feaEnabled) legendEl.classList.remove('hidden');
+            else legendEl.classList.add('hidden');
+            if (vrLegendMesh && renderer.xr.isPresenting) {
+                vrLegendMesh.visible = state.feaEnabled;
+            }
+
+            document.getElementById('sw-mat-subtitle').textContent = `${mat.name} (σ_т=${mat.yieldMPa})`;
+            document.getElementById('btn-toggle-scale-hud').textContent = state.feaScaleMode === 'yield' ? 'σ_т' : 'Авто';
+            const colorbar = document.getElementById('sw-colorbar');
+            colorbar.className = `w-5 rounded-md ${state.feaDiscrete ? 'sw-colorbar-discrete' : 'sw-colorbar-smooth'} border border-white/25 relative shrink-0`;
+
+            document.getElementById('sw-lbl-100').textContent = scaleMax.toFixed(1);
+            document.getElementById('sw-lbl-75').textContent  = (scaleMax * 0.75).toFixed(1);
+            document.getElementById('sw-lbl-50').textContent  = (scaleMax * 0.50).toFixed(1);
+            document.getElementById('sw-lbl-25').textContent  = (scaleMax * 0.25).toFixed(1);
+            document.getElementById('sw-lbl-0').textContent   = '0.0';
+
+            const yieldMarker = document.getElementById('sw-yield-marker');
+            if (state.feaScaleMode === 'auto' && mat.yieldMPa <= scaleMax) {
+                const pct = Math.max(0, Math.min(100, (mat.yieldMPa / scaleMax) * 100));
+                yieldMarker.style.bottom = `${pct.toFixed(1)}%`;
+                yieldMarker.classList.remove('hidden');
+            } else {
+                yieldMarker.classList.add('hidden');
+            }
+
+            document.getElementById('sw-val-max').textContent = `${maxStressMPa.toFixed(1)} МПа`;
+            const fosEl = document.getElementById('sw-val-fos');
+            fosEl.textContent = fos.toFixed(2);
+            fosEl.className = fos < 1.0 ? 'text-red-400 font-bold' : (fos < 1.5 ? 'text-amber-300 font-bold' : 'text-emerald-400 font-bold');
+            document.getElementById('sw-val-tout').textContent = `${Tout.toFixed(1)} Н·м`;
+
+            const overloadBadge = document.getElementById('sw-overload-badge');
+            if (fos < 1.0) overloadBadge.classList.remove('hidden');
+            else overloadBadge.classList.add('hidden');
 
             renderCalcPage(res);
-
-            if (vrLegendMesh) {
-                vrLegendMesh.visible = renderer.xr.isPresenting && state.feaEnabled;
-                drawVRLegendCanvas(scaleMax, maxStressMPa, fos, mat.name);
-            }
+            drawVRLegendCanvas(scaleMax, maxStressMPa, fos, mat.name);
+            updateFEAHotspots();
+            syncExpWithFEA();
         }
 
         /**
-         * Обновляет точные локальные координаты всех очагов напряжений (в собранной системе rootGroup)
-         * для каждой ступени: все очаги вращаются синхронно с зубьями и сателлитами.
+         * Вычисляет текущие 3D-координаты всех точек контакта зубьев и нагруженных проушин
+         * в локальной системе rootGroup (без учёта explode Z, который компенсирует шейдер).
          */
-        function updateFEAHotspotsLocal() {
+        function updateFEAHotspots() {
             const c1 = state.lastC1;
             const phiC2 = state.lastPhiC2;
-            const subAngles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
 
             const redHS      = materials.red.userData.fea.uHotspots.value;
             const purpleHS   = materials.purple.userData.fea.uHotspots.value;
             const ringHS     = materials.ring1.userData.fea.uHotspots.value;
-            const carrierHS  = materials.carrier.userData.fea.uHotspots.value;
-            const orangeHS   = materials.orange.userData.fea.uHotspots.value;
             const greenSunHS = materials.greenSun.userData.fea.uHotspots.value;
             const greenPlHS  = materials.greenPlanet.userData.fea.uHotspots.value;
+            const orangeHS   = materials.orange.userData.fea.uHotspots.value;
+            const carrierHS  = materials.carrier.userData.fea.uHotspots.value;
 
-            let gIdx = 0;
+            const subAngles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
+
             for (let i = 0; i < 3; i++) {
-                const A = LOBE_ANGLES[i] + c1;
-                const ca = Math.cos(A), saA = Math.sin(A);
-                const cx = R_MAIN * ca, cy = R_MAIN * saA;
+                const aLobe = LOBE_ANGLES[i] + c1;
+                const cosL = Math.cos(aLobe);
+                const sinL = Math.sin(aLobe);
+                const lx = cosL * R_MAIN;
+                const ly = sinL * R_MAIN;
 
-                // Красная ступень (z = -1.62): 3 контакта зубьев + 3 ступицы
-                redHS[i].set(1.125 * ca, 1.125 * saA, -1.62, feaStageNorm.redSun);
-                redHS[i + 3].set(cx, cy, -1.62, feaStageNorm.redHub);
+                // Красная ступень (z = -1.62)
+                redHS[i].set(cosL * 1.125, sinL * 1.125, -1.62, feaStageNorm.redSun);
+                redHS[3 + i].set(lx, ly, -1.62, feaStageNorm.redHub);
 
-                // Фиолетовая ступень (z = -0.58): 3 внутренних + 3 внешних контакта + 3 подшипника
-                purpleHS[i].set(2.25 * ca, 2.25 * saA, -0.58, feaStageNorm.purpleIn);
-                purpleHS[i + 3].set(8.25 * ca, 8.25 * saA, -0.58, feaStageNorm.purpleOut);
-                purpleHS[i + 6].set(cx, cy, -0.58, feaStageNorm.purpleHub);
+                // Фиолетовая ступень (z = -0.58)
+                purpleHS[i].set(cosL * 2.25, sinL * 2.25, -0.58, feaStageNorm.purpleIn);
+                purpleHS[3 + i].set(cosL * 8.25, sinL * 8.25, -0.58, feaStageNorm.purpleOut);
+                purpleHS[6 + i].set(lx, ly, -0.58, feaStageNorm.purpleHub);
 
-                // Внешнее тёмно-синее кольцо (z = -0.58): 3 контакта + 3 зоны реакции закрепления
-                ringHS[i].set(8.25 * ca, 8.25 * saA, -0.58, feaStageNorm.purpleOut);
-                ringHS[i + 3].set(8.85 * ca, 8.85 * saA, -0.58, feaStageNorm.purpleOut * 0.55);
+                // Внешнее тёмно-синее кольцо (z = -0.58)
+                ringHS[i].set(cosL * 8.25, sinL * 8.25, -0.58, feaStageNorm.purpleOut);
+                ringHS[3 + i].set(cosL * 8.95, sinL * 8.95, -0.58, feaStageNorm.purpleOut * 0.55);
 
-                // Опоры в центрах 3 чаш (синий корпус и оранжевые водила)
-                carrierHS[9 + i].set(cx, cy, 0.28, feaStageNorm.carrierHub);
-                orangeHS[9 + i].set(cx, cy, 0.72, feaStageNorm.orangeHub);
+                // Центры чаш в зелёном солнце, оранжевом водиле и синем корпусе
+                greenSunHS[9 + i].set(lx, ly, 1.46, feaStageNorm.greenIn * 0.65);
+                orangeHS[9 + i].set(lx, ly, 0.72, feaStageNorm.orangeHub);
+                carrierHS[9 + i].set(lx, ly, 0.55, feaStageNorm.carrierHub);
 
-                // 3 вращающихся зелёных сателлита внутри каждой чаши
-                for (let k = 0; k < 3; k++) {
-                    const B = A + phiC2 + subAngles[k];
-                    const cb = Math.cos(B), sb = Math.sin(B);
+                // 3 зелёных сателлита и 3 проушины внутри каждой чаши
+                for (let j = 0; j < 3; j++) {
+                    const idx = i * 3 + j;
+                    const aSub = aLobe + phiC2 + subAngles[j];
+                    const cosS = Math.cos(aSub);
+                    const sinS = Math.sin(aSub);
 
-                    // Контакт зелёное солнце <-> зелёный сателлит (r = 0.675, z = 1.46)
-                    const gxIn = cx + 0.675 * cb, gyIn = cy + 0.675 * sb;
-                    // Контакт зелёный сателлит <-> синяя чаша (r = 3.375, z = 1.46)
-                    const gxOut = cx + 3.375 * cb, gyOut = cy + 3.375 * sb;
-                    // Проушина оранжевого водила (r = 2.025, z = 0.72)
-                    const ox = cx + R_ORBIT1 * cb, oy = cy + R_ORBIT1 * sb;
+                    // Контакт зелёного солнца (r = 0.675) и зелёного сателлита
+                    const gxIn = lx + cosS * 0.675;
+                    const gyIn = ly + sinS * 0.675;
+                    // Контакт зелёного сателлита и синей чаши (r = 3.375)
+                    const gxOut = lx + cosS * 3.375;
+                    const gyOut = ly + sinS * 3.375;
+                    // Ось/проушина в оранжевом водиле (r = R_ORBIT1)
+                    const ox = lx + cosS * R_ORBIT1;
+                    const oy = ly + sinS * R_ORBIT1;
 
-                    greenSunHS[gIdx].set(gxIn, gyIn, 1.46, feaStageNorm.greenIn);
-                    greenSunHS[gIdx + 9].set(gxOut, gyOut, 1.46, feaStageNorm.greenOut * 0.35);
-
-                    greenPlHS[gIdx].set(gxIn, gyIn, 1.46, feaStageNorm.greenOut);
-                    greenPlHS[gIdx + 9].set(gxOut, gyOut, 1.46, feaStageNorm.greenOut * 0.92);
-
-                    carrierHS[gIdx].set(gxOut, gyOut, 1.38, feaStageNorm.bowlTooth);
-                    orangeHS[gIdx].set(ox, oy, 0.72, feaStageNorm.orangeBoss);
-
-                    gIdx++;
+                    greenSunHS[idx].set(gxIn, gyIn, 1.46, feaStageNorm.greenIn);
+                    greenPlHS[idx].set(gxIn, gyIn, 1.46, feaStageNorm.greenIn * 0.94);
+                    greenPlHS[9 + idx].set(gxOut, gyOut, 1.46, feaStageNorm.greenOut);
+                    orangeHS[idx].set(ox, oy, 0.72, feaStageNorm.orangeBoss);
+                    carrierHS[idx].set(gxOut, gyOut, 1.20, feaStageNorm.bowlTooth);
                 }
+            }
+
+            // Обнуляем неиспользуемые слоты greenSunHS (12..17)
+            for (let k = 12; k < greenSunHS.length; k++) {
+                greenSunHS[k].set(0, 0, 0, 0);
             }
         }
 
         function applyKinematics() {
-            const t = state.inputAngle;
-            let c1 = 0, thetaRedS = 0, phiRed = 0, thetaS2 = 0, phiP2 = 0, thetaRing2 = 0, phiS1 = 0;
+            const inp = state.inputAngle;
+            let c1 = 0;
+            let thetaRedSun = 0;
 
             if (state.mode === 'reducer') {
-                c1 = 0;
-                thetaRedS = t * 2.5;
-                phiRed = -(12 / 44) * thetaRedS;
-                phiS1 = phiRed;
-                thetaS2 = thetaRedS * 0.6;
-                phiP2 = -(18 / 24) * thetaS2;
-                thetaRing2 = (24 / 66) * phiP2;
+                thetaRedSun = inp;
+                c1 = 0.22 * inp;
             } else if (state.mode === 'biplanetary') {
-                thetaRing2 = 0;
-                c1 = t;
-                thetaS2 = (1 + 66 / 18) * c1;
-                phiP2 = -(66 / 24) * c1;
-                thetaRedS = 0;
-                phiRed = (12 / 44) * (c1 - thetaRedS);
-                phiS1 = phiP2;
+                c1 = 0.45 * inp;
+                thetaRedSun = 0;
             } else {
-                thetaRing2 = 0;
-                c1 = t;
-                thetaS2 = (1 + 66 / 18) * c1;
-                phiP2 = -(66 / 24) * c1;
-                thetaRedS = -5.5 * c1;
-                phiRed = (12 / 44) * (c1 - thetaRedS);
-                phiS1 = phiRed;
+                // spirograph (встречный турбо-режим)
+                c1 = 0.45 * inp;
+                thetaRedSun = -2.8 * inp;
             }
 
-            // Точная кинематика передней ступени (Z_s1=10, Z_p1=20, Z_r1=50)
-            const phiC2 = (10 / (10 + 50)) * phiS1;  // 1/6 * phiS1
-            const phiP1Rel = -(50 / 20) * phiC2;     // -2.5 * phiC2
+            // Фиолетовая планетарная ступень (внешнее кольцо Z=66 неподвижно)
+            const thetaSun2 = (1 + 66 / 18) * c1;
+            const phiP2     = -(66 / 24) * c1;
+
+            // Задняя красная ступень (Z_s3=12, Z_p3=44 на водиле c1)
+            const phiRedP = (12 / 44) * (c1 - thetaRedSun);
+
+            // Передняя зелёная ступень внутри 3 синих чаш (Z_s1=10, Z_p1=20, Z_r1=50)
+            const phiSun1  = state.mode === 'biplanetary' ? phiP2 : phiRedP;
+            const phiC2    = (10 / (10 + 50)) * phiSun1; // 1/6 * phiSun1
+            const phiP1Rel = -(50 / 20) * phiC2;          // -2.5 * phiC2
 
             state.lastC1 = c1;
             state.lastPhiC2 = phiC2;
 
             carrier1Group.rotation.z = c1;
-            ring2Group.rotation.z    = thetaRing2;
-            sun2Group.rotation.z     = thetaS2;
-            redSunGroup.rotation.z   = thetaRedS;
+            sun2Group.rotation.z     = thetaSun2;
+            redSunGroup.rotation.z   = thetaRedSun;
 
             for (let i = 0; i < 3; i++) {
                 purplePlanets[i].rotation.z  = phiP2;
-                redPlanets[i].rotation.z     = phiRed;
-                greenSuns[i].rotation.z      = phiS1;
+                redPlanets[i].rotation.z     = phiRedP;
+                greenSuns[i].rotation.z      = phiSun1;
                 orangeCarriers[i].rotation.z = phiC2;
             }
+
             for (let i = 0; i < greenPlanets.length; i++) {
-                greenPlanets[i].spin.rotation.z = phiP1Rel + greenPlanets[i].phaseOffset;
+                const gp = greenPlanets[i];
+                gp.spin.rotation.z = gp.phaseOffset + phiP1Rel;
             }
 
-            const deg = (r) => `${Math.round(((r * 180 / Math.PI) % 360 + 360) % 360)}°`;
-            document.getElementById('tel-c1').textContent  = deg(c1);
-            document.getElementById('tel-rs').textContent  = deg(thetaRedS);
-            document.getElementById('tel-c2').textContent  = deg(phiC2);
-            document.getElementById('tel-pts').textContent = allTrails.reduce((m, tr) => Math.max(m, tr.enabled ? tr.count : 0), 0);
+            // Телеметрия
+            const normDeg = (rad) => `${Math.round((((rad * 180) / Math.PI) % 360 + 360) % 360)}°`;
+            document.getElementById('tel-c1').textContent = normDeg(c1);
+            document.getElementById('tel-rs').textContent = normDeg(thetaRedSun);
+            document.getElementById('tel-c2').textContent = normDeg(phiC2);
+            const activePts = allTrails.reduce((m, t) => Math.max(m, t.enabled ? t.count : 0), 0);
+            document.getElementById('tel-pts').textContent = activePts;
         }
 
         function applyExplodedView(val) {
             const e = val / 100;
-            const dzPurple   = -2.4 * e;
-            const dzRed      = -4.8 * e;
-            const dzOrange   =  1.8 * e;
-            const dzGreenSun =  3.2 * e;
-            const dzGreenPl  =  4.0 * e; // 1.8*e + 2.2*e
+            const dzPurple   = -2.8 * e;
+            const dzRed      = -5.6 * e;
+            const dzOrange   =  2.0 * e;
+            const dzGreenSun =  3.8 * e;
+            const dzGreenRel =  2.2 * e; // относительно оранжевого водила (итого +4.2 * e)
 
             ring2Group.position.z  = -0.58 + dzPurple;
             sun2Group.position.z   = -0.58 + dzPurple;
             redSunGroup.position.z = -1.62 + dzRed;
+
             for (let i = 0; i < 3; i++) {
                 purplePlanets[i].position.z  = -0.58 + dzPurple;
                 redPlanets[i].position.z     = -1.62 + dzRed;
@@ -1874,596 +2084,1284 @@
                 greenSuns[i].position.z      =  1.46 + dzGreenSun;
             }
             for (let i = 0; i < greenPlanets.length; i++) {
-                greenPlanets[i].holder.position.z = 0.74 + 2.2 * e;
+                greenPlanets[i].holder.position.z = 0.74 + dzGreenRel;
             }
 
-            // Компенсация смещения в FEA-шейдере, чтобы карта напряжений оставалась на деталях при выносе
-            materials.red.userData.fea.uPartExplodeZ.value         = dzRed;
-            materials.purple.userData.fea.uPartExplodeZ.value      = dzPurple;
-            materials.ring1.userData.fea.uPartExplodeZ.value       = dzPurple;
+            // Компенсация Z-выноса в GPU-шейдере SolidWorks FEA, чтобы карта напряжений оставалась на деталях
             materials.carrier.userData.fea.uPartExplodeZ.value     = 0.0;
+            materials.ring1.userData.fea.uPartExplodeZ.value       = dzPurple;
+            materials.purple.userData.fea.uPartExplodeZ.value      = dzPurple;
+            materials.red.userData.fea.uPartExplodeZ.value         = dzRed;
             materials.orange.userData.fea.uPartExplodeZ.value      = dzOrange;
             materials.greenSun.userData.fea.uPartExplodeZ.value    = dzGreenSun;
-            materials.greenPlanet.userData.fea.uPartExplodeZ.value = dzGreenPl;
+            materials.greenPlanet.userData.fea.uPartExplodeZ.value = dzOrange + dzGreenRel;
 
             // Синхронное смещение 3D-векторов сил и закреплений при выносе
             redVectorsGroup.position.z        = dzRed;
             redForceArrowsGroup.position.z    = dzRed;
             ringFixVectorsGroup.position.z    = dzPurple;
             purpleForceArrowsGroup.position.z = dzPurple;
-            greenForceArrowsGroups.forEach(g => { g.position.z = 2.2 * e; });
+            greenForceArrowsGroups.forEach(g => { g.position.z = dzGreenRel; });
         }
 
         // =========================================================================
-        // 8. ПОДДЕРЖКА WEBXR (META QUEST 3S): 3D-ПАНЕЛЬ, ЛЕГЕНДА FEA И КОНТРОЛЛЕРЫ
+        // 8. WEBXR ДЛЯ META QUEST 3S (КОНТРОЛЛЕРЫ, ЗАХВАТ И 3D-ПАНЕЛЬ В VR)
         // =========================================================================
-        const vrPanelCanvas = document.createElement('canvas');
-        vrPanelCanvas.width = 512;
-        vrPanelCanvas.height = 640;
-        const vrPanelCtx = vrPanelCanvas.getContext('2d');
-        const vrPanelTex = new THREE.CanvasTexture(vrPanelCanvas);
-        const vrPanelMesh = new THREE.Mesh(
-            new THREE.PlaneGeometry(0.42, 0.525),
-            new THREE.MeshBasicMaterial({ map: vrPanelTex, transparent: true, side: THREE.DoubleSide })
-        );
-        vrPanelMesh.position.set(-0.46, 1.25, -0.62);
-        vrPanelMesh.rotation.y = 0.35;
-        vrPanelMesh.visible = false;
-        scene.add(vrPanelMesh);
+        let grabbedByController = null;
+        const grabOffsetMatrix = new THREE.Matrix4();
+        const xrRaycaster = new THREE.Raycaster();
+        const xrTempMatrix = new THREE.Matrix4();
+        const xrPrevButtons = { left: {}, right: {} };
 
-        const vrUIButtons = [
-            { id: 'play',    x: 32,  y: 110, w: 448, h: 68 },
-            { id: 'fea',     x: 32,  y: 196, w: 216, h: 68 },
-            { id: 'wire',    x: 264, y: 196, w: 216, h: 68 },
-            { id: 'expMin',  x: 32,  y: 282, w: 216, h: 68 },
-            { id: 'expPlus', x: 264, y: 282, w: 216, h: 68 },
-            { id: 'trails',  x: 32,  y: 368, w: 448, h: 68 },
-            { id: 'mode',    x: 32,  y: 454, w: 448, h: 68 }
+        let vrPanelMesh = null;
+        let vrPanelCanvas = null;
+        let vrPanelCtx = null;
+        let vrPanelTex = null;
+
+        let vrLegendMesh = null;
+        let vrLegendCanvas = null;
+        let vrLegendCtx = null;
+        let vrLegendTex = null;
+
+        const vrPanelButtons = [
+            { id: 'play',    x: 20,  y: 78,  w: 224, h: 66 },
+            { id: 'fea',     x: 268, y: 78,  w: 224, h: 66 },
+            { id: 'explode', x: 20,  y: 162, w: 224, h: 66 },
+            { id: 'trails',  x: 268, y: 162, w: 224, h: 66 },
+            { id: 'reset',   x: 20,  y: 246, w: 472, h: 54 }
         ];
 
-        function redrawVRPanel() {
+        function drawVRPanelCanvas() {
+            if (!vrPanelCtx || !vrPanelTex) return;
             const ctx = vrPanelCtx;
-            ctx.clearRect(0, 0, 512, 640);
-            ctx.fillStyle = 'rgba(14, 19, 29, 0.92)';
+            ctx.clearRect(0, 0, 512, 320);
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
             ctx.lineWidth = 4;
-            ctx.fillRect(8, 8, 496, 624);
-            ctx.strokeRect(8, 8, 496, 624);
+            ctx.beginPath();
+            ctx.roundRect(6, 6, 500, 308, 22);
+            ctx.fill();
+            ctx.stroke();
 
             ctx.fillStyle = '#f8fafc';
-            ctx.font = 'bold 28px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Quest 3S VR — Управление', 256, 56);
+            ctx.font = 'bold 24px Inter, sans-serif';
+            ctx.fillText('Quest 3S • Управление редуктором', 24, 48);
 
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '18px monospace';
-            ctx.fillText(`Вынос: ${Math.round(state.explode)}% | Скор.: ${state.speed.toFixed(1)}x`, 256, 88);
+            const drawBtn = (b, label, active) => {
+                ctx.fillStyle = active ? '#0284c7' : 'rgba(255,255,255,0.12)';
+                ctx.strokeStyle = active ? '#38bdf8' : 'rgba(255,255,255,0.22)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(b.x, b.y, b.w, b.h, 14);
+                ctx.fill();
+                ctx.stroke();
 
-            const labels = {
-                play:    state.playing ? '⏸ Пауза анимации' : '▶ Старт анимации',
-                fea:     state.feaEnabled ? 'FEA: ВКЛ' : 'FEA: ВЫКЛ',
-                wire:    state.feaWire ? 'Сетка КЭ: ВКЛ' : 'Сетка КЭ: ВЫКЛ',
-                expMin:  'Вынос -25%',
-                expPlus: 'Вынос +25%',
-                trails:  `Траектории: ${state.trailMode}`,
-                mode:    `Режим: ${state.mode}`
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 20px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2);
+                ctx.textAlign = 'start';
+                ctx.textBaseline = 'alphabetic';
             };
 
-            for (const b of vrUIButtons) {
-                const isActive = (b.id === 'fea' && state.feaEnabled) || (b.id === 'wire' && state.feaWire);
-                ctx.fillStyle = isActive ? '#0284c7' : 'rgba(255, 255, 255, 0.12)';
-                ctx.fillRect(b.x, b.y, b.w, b.h);
-                ctx.strokeStyle = isActive ? '#38bdf8' : 'rgba(255, 255, 255, 0.25)';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(b.x, b.y, b.w, b.h);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 22px Inter, sans-serif';
-                ctx.fillText(labels[b.id], b.x + b.w / 2, b.y + b.h / 2 + 8);
-            }
+            drawBtn(vrPanelButtons[0], state.playing ? '⏸ Пауза' : '▶ Старт', state.playing);
+            drawBtn(vrPanelButtons[1], state.feaEnabled ? 'FEA: ВКЛ' : 'FEA: ВЫКЛ', state.feaEnabled);
+            drawBtn(vrPanelButtons[2], `Вынос: ${state.explode}%`, state.explode > 0);
+            drawBtn(vrPanelButtons[3], state.trailMode !== 'off' ? 'След: ВКЛ' : 'След: ВЫКЛ', state.trailMode !== 'off');
+            drawBtn(vrPanelButtons[4], '↺ Сбросить положение модели', false);
 
-            ctx.fillStyle = '#cbd5e1';
-            ctx.font = '17px Inter, sans-serif';
-            ctx.fillText('Grip/Trigger: захват модели • A: FEA • B: Пауза', 256, 586);
             vrPanelTex.needsUpdate = true;
         }
 
-        const vrLegendCanvas = document.createElement('canvas');
-        vrLegendCanvas.width = 256;
-        vrLegendCanvas.height = 512;
-        const vrLegendCtx = vrLegendCanvas.getContext('2d');
-        const vrLegendTex = new THREE.CanvasTexture(vrLegendCanvas);
-        const vrLegendMesh = new THREE.Mesh(
-            new THREE.PlaneGeometry(0.24, 0.48),
-            new THREE.MeshBasicMaterial({ map: vrLegendTex, transparent: true, side: THREE.DoubleSide })
-        );
-        vrLegendMesh.position.set(0.46, 1.25, -0.62);
-        vrLegendMesh.rotation.y = -0.35;
-        vrLegendMesh.visible = false;
-        scene.add(vrLegendMesh);
-
-        function drawVRLegendCanvas(scaleMax, maxStressMPa, fos, matName) {
+        function drawVRLegendCanvas(scaleMax, maxStress, fos, matName) {
+            if (!vrLegendCtx || !vrLegendTex) return;
             const ctx = vrLegendCtx;
-            ctx.clearRect(0, 0, 256, 512);
-            ctx.fillStyle = 'rgba(14, 19, 29, 0.92)';
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.clearRect(0, 0, 256, 384);
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
             ctx.lineWidth = 3;
-            ctx.fillRect(6, 6, 244, 500);
-            ctx.strokeRect(6, 6, 244, 500);
+            ctx.beginPath();
+            ctx.roundRect(6, 6, 244, 372, 18);
+            ctx.fill();
+            ctx.stroke();
 
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 20px Inter, sans-serif';
-            ctx.textAlign = 'left';
             ctx.fillText('von Mises (МПа)', 20, 38);
             ctx.fillStyle = '#94a3b8';
             ctx.font = '15px Inter, sans-serif';
             ctx.fillText(matName, 20, 62);
 
-            const grad = ctx.createLinearGradient(0, 370, 0, 84);
+            const grad = ctx.createLinearGradient(0, 285, 0, 82);
             grad.addColorStop(0.00, '#0000ff');
             grad.addColorStop(0.25, '#00aaff');
             grad.addColorStop(0.50, '#00ff55');
             grad.addColorStop(0.75, '#ffff00');
             grad.addColorStop(1.00, '#ff0000');
             ctx.fillStyle = grad;
-            ctx.fillRect(24, 84, 34, 286);
+            ctx.fillRect(24, 82, 34, 203);
 
             ctx.fillStyle = '#e2e8f0';
-            ctx.font = '17px monospace';
-            for (let i = 0; i <= 4; i++) {
-                const val = (scaleMax * (1 - i / 4)).toFixed(1);
-                ctx.fillText(val, 72, 96 + i * 68);
-            }
+            ctx.font = '16px monospace';
+            [1, 0.75, 0.5, 0.25, 0].forEach((f, idx) => {
+                ctx.fillText((scaleMax * f).toFixed(1), 72, 92 + idx * 49);
+            });
 
             ctx.fillStyle = '#fbbf24';
             ctx.font = 'bold 17px monospace';
-            ctx.fillText(`Макс: ${maxStressMPa.toFixed(1)} МПа`, 20, 420);
-            ctx.fillStyle = fos < 1.0 ? '#f87171' : (fos < 1.5 ? '#fbbf24' : '#34d399');
-            ctx.fillText(`FOS:  ${fos.toFixed(2)}`, 20, 452);
+            ctx.fillText(`Макс: ${maxStress.toFixed(1)} МПа`, 20, 326);
+            ctx.fillStyle = fos < 1.0 ? '#f87171' : '#34d399';
+            ctx.fillText(`FOS:  ${fos.toFixed(2)}`, 20, 354);
+
             vrLegendTex.needsUpdate = true;
         }
 
-        const raycaster = new THREE.Raycaster();
-        const tempMatrix = new THREE.Matrix4();
-        let grabbedByController = null;
-        const grabOffsetMatrix = new THREE.Matrix4();
+        function initVRUI() {
+            vrPanelCanvas = document.createElement('canvas');
+            vrPanelCanvas.width = 512;
+            vrPanelCanvas.height = 320;
+            vrPanelCtx = vrPanelCanvas.getContext('2d');
+            vrPanelTex = new THREE.CanvasTexture(vrPanelCanvas);
+            vrPanelMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.52, 0.325),
+                new THREE.MeshBasicMaterial({ map: vrPanelTex, transparent: true, side: THREE.DoubleSide })
+            );
+            vrPanelMesh.position.set(-0.48, 1.15, -0.78);
+            vrPanelMesh.rotation.y = 0.38;
+            vrPanelMesh.visible = false;
+            scene.add(vrPanelMesh);
 
-        function startGrab(ctrl) {
-            grabbedByController = ctrl;
-            grabOffsetMatrix.copy(ctrl.matrixWorld).invert().multiply(rigGroup.matrixWorld);
+            vrLegendCanvas = document.createElement('canvas');
+            vrLegendCanvas.width = 256;
+            vrLegendCanvas.height = 384;
+            vrLegendCtx = vrLegendCanvas.getContext('2d');
+            vrLegendTex = new THREE.CanvasTexture(vrLegendCanvas);
+            vrLegendMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.24, 0.36),
+                new THREE.MeshBasicMaterial({ map: vrLegendTex, transparent: true, side: THREE.DoubleSide })
+            );
+            vrLegendMesh.position.set(0.46, 1.18, -0.74);
+            vrLegendMesh.rotation.y = -0.35;
+            vrLegendMesh.visible = false;
+            scene.add(vrLegendMesh);
+
+            drawVRPanelCanvas();
         }
+        initVRUI();
 
-        function endGrab(ctrl) {
-            if (grabbedByController === ctrl) grabbedByController = null;
-        }
-
-        function onSelectStart(event) {
-            const ctrl = event.target;
-            if (vrPanelMesh.visible) {
-                tempMatrix.identity().extractRotation(ctrl.matrixWorld);
-                raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
-                raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
-                const hits = raycaster.intersectObject(vrPanelMesh);
-                if (hits.length > 0 && hits[0].uv) {
-                    const px = hits[0].uv.x * 512;
-                    const py = (1 - hits[0].uv.y) * 640;
-                    for (const b of vrUIButtons) {
-                        if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
-                            handleVRButton(b.id);
-                            return;
-                        }
-                    }
-                }
-            }
-            startGrab(ctrl);
-        }
-
-        function setupXRController(index) {
+        function createXRController(index) {
             const ctrl = renderer.xr.getController(index);
             const rayGeo = new THREE.BufferGeometry().setFromPoints([
                 new THREE.Vector3(0, 0, 0),
                 new THREE.Vector3(0, 0, -2.5)
             ]);
-            const rayLine = new THREE.Line(rayGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
-            ctrl.add(rayLine);
-            ctrl.addEventListener('selectstart', onSelectStart);
-            ctrl.addEventListener('selectend', () => endGrab(ctrl));
-            ctrl.addEventListener('squeezestart', () => startGrab(ctrl));
-            ctrl.addEventListener('squeezeend', () => endGrab(ctrl));
+            const rayMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 });
+            const ray = new THREE.Line(rayGeo, rayMat);
+            ctrl.add(ray);
+
+            const handleGrabStart = () => {
+                if (!renderer.xr.isPresenting) return;
+                if (vrPanelMesh && vrPanelMesh.visible) {
+                    xrTempMatrix.identity().extractRotation(ctrl.matrixWorld);
+                    xrRaycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+                    xrRaycaster.ray.direction.set(0, 0, -1).applyMatrix4(xrTempMatrix);
+                    const hits = xrRaycaster.intersectObject(vrPanelMesh, false);
+                    if (hits.length > 0 && hits[0].uv) {
+                        const px = hits[0].uv.x * 512;
+                        const py = (1 - hits[0].uv.y) * 320;
+                        for (const b of vrPanelButtons) {
+                            if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
+                                if (b.id === 'play') togglePlay();
+                                else if (b.id === 'fea') toggleFEA();
+                                else if (b.id === 'explode') syncExplode(state.explode > 0 ? 0 : 65);
+                                else if (b.id === 'trails') {
+                                    state.trailMode = state.trailMode === 'off' ? 'pin1' : 'off';
+                                    document.getElementById('select-trail-mode').value = state.trailMode;
+                                    applyTrailMode(state.trailMode);
+                                } else if (b.id === 'reset') {
+                                    rigGroup.position.set(0, 1.18, -0.62);
+                                    rigGroup.quaternion.identity();
+                                    rigGroup.scale.setScalar(0.022);
+                                }
+                                drawVRPanelCanvas();
+                                return;
+                            }
+                        }
+                    }
+                }
+                grabbedByController = ctrl;
+                grabOffsetMatrix.copy(ctrl.matrixWorld).invert().multiply(rigGroup.matrixWorld);
+            };
+
+            const handleGrabEnd = () => {
+                if (grabbedByController === ctrl) grabbedByController = null;
+            };
+
+            ctrl.addEventListener('selectstart', handleGrabStart);
+            ctrl.addEventListener('selectend', handleGrabEnd);
+            ctrl.addEventListener('squeezestart', handleGrabStart);
+            ctrl.addEventListener('squeezeend', handleGrabEnd);
             scene.add(ctrl);
             return ctrl;
         }
-        setupXRController(0);
-        setupXRController(1);
 
-        function handleVRButton(id) {
-            if (id === 'play') document.getElementById('btn-play').click();
-            else if (id === 'fea') {
-                const c = document.getElementById('chk-fea-enable');
-                c.checked = !c.checked;
-                c.dispatchEvent(new Event('change'));
-            } else if (id === 'wire') {
-                const c = document.getElementById('chk-fea-wire');
-                c.checked = !c.checked;
-                c.dispatchEvent(new Event('change'));
-            } else if (id === 'expPlus' || id === 'expMin') {
-                setExplode(state.explode + (id === 'expPlus' ? 25 : -25));
-            } else if (id === 'trails') {
-                const sel = document.getElementById('select-trail-mode');
-                const order = ['off', 'pin1', 'pins3', 'pins9', 'tooth'];
-                sel.value = order[(order.indexOf(sel.value) + 1) % order.length];
-                sel.dispatchEvent(new Event('change'));
-            } else if (id === 'mode') {
-                const sel = document.getElementById('select-mode');
-                const order = ['reducer', 'biplanetary', 'spirograph'];
-                sel.value = order[(order.indexOf(sel.value) + 1) % order.length];
-                sel.dispatchEvent(new Event('change'));
-            }
-            redrawVRPanel();
-        }
+        createXRController(0);
+        createXRController(1);
 
-        let prevBtnA = false, prevBtnB = false;
         function pollXRGamepads(dt) {
             const session = renderer.xr.getSession();
             if (!session) return;
             for (const src of session.inputSources) {
-                if (!src.gamepad) continue;
-                const axes = src.gamepad.axes, btns = src.gamepad.buttons;
-                if (src.handedness === 'left' && axes.length >= 4) {
-                    if (Math.abs(axes[3]) > 0.18) {
-                        state.explode = Math.max(0, Math.min(100, state.explode - axes[3] * dt * 65));
-                        applyExplodedView(state.explode);
-                    }
-                    if (Math.abs(axes[2]) > 0.18) {
-                        state.speed = Math.max(0.1, Math.min(5.0, state.speed + axes[2] * dt * 2.0));
-                    }
-                } else if (src.handedness === 'right' && axes.length >= 4) {
-                    if (Math.abs(axes[3]) > 0.18) {
-                        const s = Math.max(0.008, Math.min(0.08, rigGroup.scale.x * (1 - axes[3] * dt * 1.2)));
-                        rigGroup.scale.setScalar(s);
-                    }
-                    if (Math.abs(axes[2]) > 0.18) rigGroup.rotation.y += axes[2] * dt * 1.8;
-                }
-                if (btns[4] && btns[4].pressed && !prevBtnA) handleVRButton('fea');
-                if (btns[5] && btns[5].pressed && !prevBtnB) handleVRButton('play');
-                if (btns[4]) prevBtnA = btns[4].pressed;
-                if (btns[5]) prevBtnB = btns[5].pressed;
-            }
-        }
+                const gp = src.gamepad;
+                if (!gp) continue;
+                const hand = src.handedness === 'left' ? 'left' : 'right';
+                const axes = gp.axes || [];
+                const axX = Math.abs(axes[2] || 0) > 0.18 ? axes[2] : 0;
+                const axY = Math.abs(axes[3] || 0) > 0.18 ? axes[3] : 0;
 
-        async function launchXR() {
-            if (!navigator.xr) { document.getElementById('xr-modal').classList.remove('hidden'); return; }
-            try {
-                if (!(await navigator.xr.isSessionSupported('immersive-vr'))) {
-                    document.getElementById('xr-modal').classList.remove('hidden');
-                    return;
+                if (hand === 'left') {
+                    if (axY !== 0) {
+                        const nextExp = Math.max(0, Math.min(100, Math.round(state.explode - axY * dt * 80)));
+                        if (nextExp !== state.explode) {
+                            syncExplode(nextExp);
+                            drawVRPanelCanvas();
+                        }
+                    }
+                    if (axX !== 0) {
+                        state.speed = Math.max(0.1, Math.min(5.0, +(state.speed + axX * dt * 2.0).toFixed(1)));
+                        document.getElementById('slider-speed').value = state.speed;
+                        document.getElementById('val-speed').textContent = `${state.speed.toFixed(1)}x`;
+                    }
+                } else {
+                    if (axX !== 0) rigGroup.rotation.y += axX * dt * 1.6;
+                    if (axY !== 0) {
+                        const sc = Math.max(0.008, Math.min(0.06, rigGroup.scale.x * (1 - axY * dt * 0.9)));
+                        rigGroup.scale.setScalar(sc);
+                    }
+                    const btnA = gp.buttons[4]?.pressed || false;
+                    const btnB = gp.buttons[5]?.pressed || false;
+                    if (btnA && !xrPrevButtons.right.a) { toggleFEA(); drawVRPanelCanvas(); }
+                    if (btnB && !xrPrevButtons.right.b) { togglePlay(); drawVRPanelCanvas(); }
+                    xrPrevButtons.right.a = btnA;
+                    xrPrevButtons.right.b = btnB;
                 }
-                const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
-                renderer.xr.setReferenceSpaceType('local-floor');
-                await renderer.xr.setSession(session);
-            } catch {
-                document.getElementById('xr-modal').classList.remove('hidden');
             }
         }
 
         renderer.xr.addEventListener('sessionstart', () => {
             rigGroup.scale.setScalar(0.022);
-            rigGroup.position.set(0, 1.28, -0.65);
-            rigGroup.rotation.set(0, 0, 0);
-            vrPanelMesh.visible = true;
-            vrLegendMesh.visible = state.feaEnabled;
-            redrawVRPanel();
+            rigGroup.position.set(0, 1.18, -0.62);
+            rigGroup.quaternion.identity();
+            gridHelper.visible = false;
+            if (vrPanelMesh) {
+                vrPanelMesh.visible = true;
+                drawVRPanelCanvas();
+            }
+            if (vrLegendMesh) vrLegendMesh.visible = state.feaEnabled;
         });
 
         renderer.xr.addEventListener('sessionend', () => {
+            grabbedByController = null;
             rigGroup.scale.setScalar(1);
             rigGroup.position.set(0, 0, 0);
-            rigGroup.rotation.set(0, 0, 0);
-            vrPanelMesh.visible = false;
-            vrLegendMesh.visible = false;
-            scene.background = desktopBgColor.clone();
+            rigGroup.quaternion.identity();
             gridHelper.visible = document.getElementById('chk-grid').checked;
-            grabbedByController = null;
+            if (vrPanelMesh) vrPanelMesh.visible = false;
+            if (vrLegendMesh) vrLegendMesh.visible = false;
+            scene.background = desktopBgColor.clone();
         });
 
+        async function launchXR() {
+            const modal = document.getElementById('xr-modal');
+            if (!navigator.xr) {
+                modal.classList.remove('hidden');
+                return;
+            }
+            try {
+                const supported = await navigator.xr.isSessionSupported('immersive-vr');
+                if (!supported) {
+                    modal.classList.remove('hidden');
+                    return;
+                }
+                const session = await navigator.xr.requestSession('immersive-vr', {
+                    optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+                });
+                await renderer.xr.setSession(session);
+            } catch {
+                modal.classList.remove('hidden');
+            }
+        }
+
         // =========================================================================
-        // 9. UI-ОБРАБОТЧИКИ, QOL И РАКУРСЫ КАМЕРЫ
+        // 9. ИНТЕРФЕЙС, ЦВЕТА, КАМЕРА, ГОРЯЧИЕ КЛАВИШИ И QOL-УЛУЧШЕНИЯ
         // =========================================================================
         let toastTimer = null;
         function showToast(msg) {
             const el = document.getElementById('app-toast');
+            if (!el) return;
             el.textContent = msg;
             el.classList.remove('opacity-0', 'translate-y-2');
+            el.classList.add('opacity-100', 'translate-y-0');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 el.classList.add('opacity-0', 'translate-y-2');
-            }, 1700);
+                el.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
         }
 
-        document.getElementById('btn-enter-vr').addEventListener('click', () => launchXR());
-        document.getElementById('xr-modal-close').addEventListener('click', () => document.getElementById('xr-modal').classList.add('hidden'));
-        document.getElementById('xr-modal-ok').addEventListener('click', () => document.getElementById('xr-modal').classList.add('hidden'));
+        let camTargetPos = null;
+        const camLookTarget = new THREE.Vector3(0, 0, 0);
 
-        // Страница инженерных расчётов (открытие / закрытие и синхронизация параметров)
-        const calcPage = document.getElementById('calc-page');
-        const openCalcPage = () => { updateFEACalculation(); calcPage.classList.remove('hidden'); };
-        const closeCalcPage = () => { calcPage.classList.add('hidden'); };
-        document.getElementById('btn-open-calc').addEventListener('click', openCalcPage);
-        document.getElementById('btn-open-calc-hud').addEventListener('click', openCalcPage);
-        document.getElementById('btn-close-calc').addEventListener('click', closeCalcPage);
+        const CAM_PRESETS = {
+            iso:     { pos: [14, 9.5, 20],    target: [0, 0, 0] },
+            front:   { pos: [0, 0, 26],       target: [0, 0, 0] },
+            closeup: { pos: [0.6, 6.2, 8.8],  target: [0, 5.25, 1.1] },
+            back:    { pos: [0, 0, -24],      target: [0, 0, -1.6] },
+            side:    { pos: [26, 0, -0.5],    target: [0, 0, -0.5] }
+        };
 
-        const syncTorque = (val) => {
-            state.torqueNm = parseFloat(val);
-            const label = `${state.torqueNm.toFixed(1)} Н·м`;
-            document.getElementById('slider-torque').value = state.torqueNm;
-            document.getElementById('calc-slider-torque').value = state.torqueNm;
-            document.getElementById('val-torque').textContent = label;
-            document.getElementById('calc-val-torque').textContent = label;
-            document.querySelectorAll('.torque-preset-btn').forEach(b => {
-                const active = Math.abs(parseFloat(b.dataset.torque) - state.torqueNm) < 0.05;
-                b.className = active
-                    ? 'torque-preset-btn py-1 rounded-lg bg-amber-500/30 border border-amber-400/40 text-[10px] font-mono-tech text-amber-200 transition'
-                    : 'torque-preset-btn py-1 rounded-lg bg-white/10 hover:bg-amber-500/30 text-[10px] font-mono-tech text-slate-200 transition';
+        function setCameraPreset(name) {
+            const preset = CAM_PRESETS[name];
+            if (!preset) return;
+            camTargetPos = new THREE.Vector3(...preset.pos);
+            camLookTarget.set(...preset.target);
+
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                const isAct = btn.dataset.cam === name;
+                btn.classList.toggle('bg-sky-500/25', isAct);
+                btn.classList.toggle('border', isAct);
+                btn.classList.toggle('border-sky-400/30', isAct);
             });
+        }
+
+        controls.addEventListener('start', () => { camTargetPos = null; });
+
+        // Сворачивание боковой панели и сдвиг легенды FEA
+        const panel = document.getElementById('control-panel');
+        const legendHud = document.getElementById('sw-legend-hud');
+        let panelOpen = window.innerWidth >= 640;
+
+        function updatePanelVisibility() {
+            if (panelOpen) {
+                panel.classList.remove('scale-95', 'opacity-0', 'pointer-events-none');
+                legendHud.classList.add('sm:right-[345px]');
+                legendHud.classList.remove('sm:right-3');
+            } else {
+                panel.classList.add('scale-95', 'opacity-0', 'pointer-events-none');
+                legendHud.classList.remove('sm:right-[345px]');
+                legendHud.classList.add('sm:right-3');
+            }
+        }
+        updatePanelVisibility();
+
+        document.getElementById('toggle-panel-btn').addEventListener('click', () => {
+            panelOpen = !panelOpen;
+            updatePanelVisibility();
+        });
+
+        // Переключение вкладок
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('bg-sky-500', 'bg-fuchsia-500', 'text-slate-950');
+                    if (b.dataset.tab === 'exp') {
+                        b.classList.add('text-fuchsia-300', 'hover:bg-fuchsia-500/20');
+                    } else {
+                        b.classList.add('text-slate-300', 'hover:bg-white/10');
+                    }
+                });
+                const target = btn.dataset.tab;
+                btn.classList.remove('text-slate-300', 'text-fuchsia-300', 'hover:bg-white/10', 'hover:bg-fuchsia-500/20');
+                btn.classList.add(target === 'exp' ? 'bg-fuchsia-500' : 'bg-sky-500', 'text-slate-950');
+
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                document.getElementById(`tab-${target}`).classList.remove('hidden');
+            });
+        });
+
+        // Управление анимацией
+        function togglePlay() {
+            state.playing = !state.playing;
+            document.getElementById('play-icon').textContent = state.playing ? '⏸' : '▶';
+            document.getElementById('play-text').textContent = state.playing ? 'Пауза' : 'Старт';
+            const dot = document.getElementById('status-dot');
+            dot.className = state.playing
+                ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0'
+                : 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+        }
+
+        function toggleReverse() {
+            state.direction *= -1;
+            showToast(state.direction > 0 ? '↻ Прямое вращение' : '↺ Реверс вращения');
+        }
+
+        function syncExplode(val) {
+            const v = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+            state.explode = v;
+            document.getElementById('slider-explode').value = v;
+            document.getElementById('val-explode').textContent = `${v}%`;
+            applyExplodedView(v);
+        }
+
+        function applyGhostMode() {
+            const ghostMats = [materials.carrier, materials.ring1];
+            ghostMats.forEach(mat => {
+                mat.transparent = state.ghost;
+                mat.opacity = state.ghost ? 0.34 : 1.0;
+                mat.depthWrite = !state.ghost;
+                mat.needsUpdate = true;
+            });
+        }
+
+        function toggleFEA(forceVal) {
+            state.feaEnabled = typeof forceVal === 'boolean' ? forceVal : !state.feaEnabled;
+            document.getElementById('chk-fea-enable').checked = state.feaEnabled;
             updateFEACalculation();
-        };
-        const syncMaterial = (val) => {
-            state.matKey = val;
-            document.getElementById('select-material').value = val;
-            document.getElementById('calc-select-material').value = val;
-            updateFEACalculation();
-        };
-        const setFeaScaleMode = (mode) => {
+            showToast(state.feaEnabled ? '🔥 SolidWorks FEA включён' : 'SolidWorks FEA выключен');
+        }
+
+        function applyScaleMode(mode) {
             state.feaScaleMode = mode;
-            document.querySelectorAll('.scale-mode-btn').forEach(b => {
-                const active = b.dataset.scale === mode;
-                b.className = active
+            document.querySelectorAll('.scale-mode-btn').forEach(btn => {
+                const act = btn.dataset.scale === mode;
+                btn.className = act
                     ? 'scale-mode-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold bg-sky-500 text-slate-950 transition'
                     : 'scale-mode-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold bg-white/10 text-slate-300 hover:bg-white/20 transition';
             });
             updateFEACalculation();
-        };
-        const setExplode = (val) => {
-            state.explode = Math.max(0, Math.min(100, parseInt(val, 10)));
-            document.getElementById('slider-explode').value = state.explode;
-            document.getElementById('val-explode').textContent = `${state.explode}%`;
-            applyExplodedView(state.explode);
-        };
+        }
 
-        document.getElementById('calc-slider-torque').addEventListener('input', (e) => syncTorque(e.target.value));
-        document.getElementById('calc-select-material').addEventListener('change', (e) => syncMaterial(e.target.value));
-        document.querySelectorAll('.torque-preset-btn').forEach(btn => {
-            btn.addEventListener('click', () => syncTorque(btn.dataset.torque));
-        });
-        document.querySelectorAll('.scale-mode-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                setFeaScaleMode(btn.dataset.scale);
-                showToast(btn.dataset.scale === 'yield' ? 'Шкала FEA: по пределу σ_т' : 'Шкала FEA: авто-максимум');
+        function syncTorque(val) {
+            const v = Math.max(0.5, Math.min(40, parseFloat(val) || 2.5));
+            state.torqueNm = v;
+            document.getElementById('slider-torque').value = v;
+            document.getElementById('val-torque').textContent = `${v.toFixed(1)} Н·м`;
+            document.getElementById('calc-slider-torque').value = v;
+            document.getElementById('calc-val-torque').textContent = `${v.toFixed(1)} Н·м`;
+
+            document.querySelectorAll('.torque-preset-btn').forEach(btn => {
+                const act = Math.abs(parseFloat(btn.dataset.torque) - v) < 0.05;
+                btn.className = act
+                    ? 'torque-preset-btn py-1 rounded-lg bg-amber-500/30 border border-amber-400/40 text-[10px] font-mono-tech text-amber-200 transition'
+                    : 'torque-preset-btn py-1 rounded-lg bg-white/10 hover:bg-amber-500/30 text-[10px] font-mono-tech text-slate-200 transition';
             });
-        });
-        document.getElementById('btn-toggle-scale-hud').addEventListener('click', () => {
-            const next = state.feaScaleMode === 'yield' ? 'auto' : 'yield';
-            setFeaScaleMode(next);
-            showToast(next === 'yield' ? 'Шкала FEA: по пределу σ_т' : 'Шкала FEA: авто-максимум');
-        });
-        document.querySelectorAll('.explode-preset-btn').forEach(btn => {
-            btn.addEventListener('click', () => setExplode(btn.dataset.explode));
-        });
+            updateFEACalculation();
+        }
 
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.tab-btn').forEach(b => {
-                    b.classList.remove('bg-sky-500', 'text-slate-950');
-                    b.classList.add('text-slate-300', 'hover:bg-white/10');
-                });
-                btn.classList.add('bg-sky-500', 'text-slate-950');
-                btn.classList.remove('text-slate-300', 'hover:bg-white/10');
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
-                document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
-            });
-        });
+        function syncMaterial(key) {
+            if (!MATERIALS_DB[key]) return;
+            state.matKey = key;
+            document.getElementById('select-material').value = key;
+            document.getElementById('calc-select-material').value = key;
+            updateFEACalculation();
+        }
 
-        const panel = document.getElementById('control-panel');
-        const legendHud = document.getElementById('sw-legend-hud');
-        let panelOpen = window.innerWidth >= 640;
-        const syncPanelLayout = () => {
-            panel.classList.toggle('scale-95', !panelOpen);
-            panel.classList.toggle('opacity-0', !panelOpen);
-            panel.classList.toggle('pointer-events-none', !panelOpen);
-            legendHud.classList.toggle('sm:right-[345px]', panelOpen);
-        };
-        syncPanelLayout();
-        document.getElementById('toggle-panel-btn').addEventListener('click', () => {
-            panelOpen = !panelOpen;
-            syncPanelLayout();
-        });
+        // Привязка обработчиков вкладки 1 (Механика)
+        document.getElementById('btn-play').addEventListener('click', togglePlay);
+        document.getElementById('btn-reverse').addEventListener('click', toggleReverse);
 
-        document.getElementById('btn-play').addEventListener('click', () => {
-            state.playing = !state.playing;
-            document.getElementById('play-icon').textContent = state.playing ? '⏸' : '▶';
-            document.getElementById('play-text').textContent = state.playing ? 'Пауза' : 'Старт';
-            document.getElementById('status-dot').className = state.playing
-                ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0'
-                : 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
-        });
-        document.getElementById('btn-reverse').addEventListener('click', () => {
-            state.direction *= -1;
-            showToast(state.direction > 0 ? 'Направление: вперёд ↻' : 'Направление: реверс ↺');
-        });
         document.getElementById('slider-speed').addEventListener('input', (e) => {
             state.speed = parseFloat(e.target.value);
             document.getElementById('val-speed').textContent = `${state.speed.toFixed(1)}x`;
         });
+
         document.getElementById('select-mode').addEventListener('change', (e) => {
             state.mode = e.target.value;
             allTrails.forEach(t => t.clear());
             updateFEACalculation();
         });
-        document.getElementById('slider-explode').addEventListener('input', (e) => setExplode(e.target.value));
+
+        document.getElementById('slider-explode').addEventListener('input', (e) => syncExplode(e.target.value));
+        document.querySelectorAll('.explode-preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => syncExplode(btn.dataset.explode));
+        });
+
         document.getElementById('chk-ghost').addEventListener('change', (e) => {
             state.ghost = e.target.checked;
-            materials.carrier.transparent = state.ghost;
-            materials.carrier.opacity = state.ghost ? 0.30 : 1.0;
-            materials.carrier.depthWrite = !state.ghost;
-            materials.carrier.needsUpdate = true;
+            applyGhostMode();
         });
-        document.getElementById('chk-grid').addEventListener('change', (e) => { gridHelper.visible = e.target.checked; });
+
+        document.getElementById('chk-grid').addEventListener('change', (e) => {
+            gridHelper.visible = e.target.checked;
+        });
+
         document.getElementById('btn-reset-angle').addEventListener('click', () => {
             state.inputAngle = 0;
             allTrails.forEach(t => t.clear());
             applyKinematics();
-            showToast('Углы сброшены в 0°');
+            showToast('↺ Углы сброшены в 0°');
         });
 
-        document.getElementById('chk-fea-enable').addEventListener('change', (e) => { state.feaEnabled = e.target.checked; updateFEACalculation(); });
+        // Привязка обработчиков вкладки 2 (FEA) и страницы расчётов
+        document.getElementById('chk-fea-enable').addEventListener('change', (e) => toggleFEA(e.target.checked));
         document.getElementById('slider-torque').addEventListener('input', (e) => syncTorque(e.target.value));
-        document.getElementById('select-material').addEventListener('change', (e) => syncMaterial(e.target.value));
-        document.getElementById('chk-fea-discrete').addEventListener('change', (e) => { state.feaDiscrete = e.target.checked; updateFEACalculation(); });
-        document.getElementById('chk-fea-wire').addEventListener('change', (e) => { state.feaWire = e.target.checked; updateFEACalculation(); });
-        document.getElementById('chk-fea-vectors').addEventListener('change', (e) => { state.feaVectors = e.target.checked; updateFEACalculation(); });
+        document.getElementById('calc-slider-torque').addEventListener('input', (e) => syncTorque(e.target.value));
+        document.querySelectorAll('.torque-preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => syncTorque(btn.dataset.torque));
+        });
 
-        document.getElementById('select-trail-mode').addEventListener('change', (e) => { state.trailMode = e.target.value; applyTrailMode(state.trailMode); });
+        document.getElementById('select-material').addEventListener('change', (e) => syncMaterial(e.target.value));
+        document.getElementById('calc-select-material').addEventListener('change', (e) => syncMaterial(e.target.value));
+
+        document.querySelectorAll('.scale-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => applyScaleMode(btn.dataset.scale));
+        });
+        document.getElementById('btn-toggle-scale-hud').addEventListener('click', () => {
+            applyScaleMode(state.feaScaleMode === 'yield' ? 'auto' : 'yield');
+        });
+
+        document.getElementById('chk-fea-discrete').addEventListener('change', (e) => {
+            state.feaDiscrete = e.target.checked;
+            updateFEACalculation();
+        });
+        document.getElementById('chk-fea-wire').addEventListener('change', (e) => {
+            state.feaWire = e.target.checked;
+            updateFEACalculation();
+        });
+        document.getElementById('chk-fea-vectors').addEventListener('change', (e) => {
+            state.feaVectors = e.target.checked;
+            updateFEACalculation();
+        });
+
+        const calcPage = document.getElementById('calc-page');
+        document.getElementById('btn-open-calc').addEventListener('click', () => {
+            updateFEACalculation();
+            calcPage.classList.remove('hidden');
+        });
+        document.getElementById('btn-open-calc-hud').addEventListener('click', () => {
+            updateFEACalculation();
+            calcPage.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-calc').addEventListener('click', () => {
+            calcPage.classList.add('hidden');
+        });
+
+        // Привязка обработчиков вкладки 3 (Траектории)
+        document.getElementById('select-trail-mode').addEventListener('change', (e) => {
+            state.trailMode = e.target.value;
+            applyTrailMode(state.trailMode);
+        });
         document.getElementById('slider-trail-len').addEventListener('input', (e) => {
             activeTrailLimit = parseInt(e.target.value, 10);
             document.getElementById('val-trail-len').textContent = activeTrailLimit;
             allTrails.forEach(t => { if (t.count > activeTrailLimit) t.clear(); });
         });
-        document.getElementById('btn-clear-trails').addEventListener('click', () => allTrails.forEach(t => t.clear()));
+        document.getElementById('btn-clear-trails').addEventListener('click', () => {
+            allTrails.forEach(t => t.clear());
+            showToast('Траектории очищены');
+        });
 
-        const PRESETS = {
-            cad:     { carrier: '#1464b8', ring1: '#0a3b75', green: '#5fb318', orange: '#d96b12', purple: '#b814b8', red: '#b81212', pins: '#181818', r: 0.30, m: 0.14 },
-            print3d: { carrier: '#39b825', ring1: '#1ea6a6', green: '#2cb5a0', orange: '#5fd432', purple: '#1f8a8a', red: '#1e2229', pins: '#141414', r: 0.52, m: 0.05 },
-            metal:   { carrier: '#64748b', ring1: '#334155', green: '#d4af37', orange: '#b87333', purple: '#94a3b8', red: '#9a3412', pins: '#1e293b', r: 0.22, m: 0.84 },
-            neon:    { carrier: '#1e1b4b', ring1: '#0f172a', green: '#00ffaa', orange: '#ff9900', purple: '#d946ef', red: '#ff2a5f', pins: '#38bdf8', r: 0.28, m: 0.35 }
+        // Привязка обработчиков вкладки 4 (Цвета и пресеты)
+        const COLOR_PRESETS = {
+            cad: {
+                carrier: '#1464b8', ring1: '#0a3b75', green: '#5fb318',
+                orange: '#d96b12', purple: '#b814b8', red: '#b81212', pins: '#181818',
+                roughness: 0.30, metalness: 0.14
+            },
+            print3d: {
+                carrier: '#39b825', ring1: '#1ea6a6', green: '#2cb5a0',
+                orange: '#5fd432', purple: '#1f8a8a', red: '#1e2229', pins: '#141414',
+                roughness: 0.52, metalness: 0.05
+            },
+            metal: {
+                carrier: '#64748b', ring1: '#334155', green: '#d4af37',
+                orange: '#b87333', purple: '#94a3b8', red: '#9a3412', pins: '#1e293b',
+                roughness: 0.22, metalness: 0.82
+            },
+            neon: {
+                carrier: '#1e1b4b', ring1: '#0f172a', green: '#00ffaa',
+                orange: '#ff9900', purple: '#d946ef', red: '#ff2a5f', pins: '#38bdf8',
+                roughness: 0.26, metalness: 0.35
+            }
         };
+
+        function setPartColor(key, hex) {
+            if (key === 'green') {
+                materials.greenSun.color.set(hex);
+                materials.greenPlanet.color.set(hex);
+            } else if (materials[key]) {
+                materials[key].color.set(hex);
+            }
+        }
 
         document.querySelectorAll('.preset-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                const p = PRESETS[btn.dataset.preset];
-                ['carrier', 'ring1', 'orange', 'purple', 'red', 'pins'].forEach(k => {
-                    materials[k].color.set(p[k]);
-                    materials[k].roughness = p.r;
-                    materials[k].metalness = p.m;
-                    document.getElementById(`col-${k}`).value = p[k];
+                const p = COLOR_PRESETS[btn.dataset.preset];
+                if (!p) return;
+                ['carrier', 'ring1', 'green', 'orange', 'purple', 'red', 'pins'].forEach(k => {
+                    setPartColor(k, p[k]);
+                    const inp = document.getElementById(`col-${k}`);
+                    if (inp) inp.value = p[k];
                 });
-                [materials.greenSun, materials.greenPlanet].forEach(m => {
-                    m.color.set(p.green);
-                    m.roughness = p.r;
-                    m.metalness = p.m;
+                [materials.carrier, materials.ring1, materials.greenSun, materials.greenPlanet, materials.orange, materials.purple, materials.red].forEach(m => {
+                    m.roughness = p.roughness;
+                    m.metalness = p.metalness;
                 });
-                document.getElementById('col-green').value = p.green;
+                showToast(`Пресет: ${btn.textContent}`);
             });
-        });
-        ['carrier', 'ring1', 'orange', 'purple', 'red', 'pins'].forEach(k => {
-            document.getElementById(`col-${k}`).addEventListener('input', (e) => materials[k].color.set(e.target.value));
-        });
-        document.getElementById('col-green').addEventListener('input', (e) => {
-            materials.greenSun.color.set(e.target.value);
-            materials.greenPlanet.color.set(e.target.value);
         });
 
-        let camTargetPos = null;
-        let camLookTarget = new THREE.Vector3(0, 0, 0);
-        function setCameraPreset(m) {
-            if (m === 'iso')     { camTargetPos = new THREE.Vector3(14, 9.5, 20); camLookTarget.set(0, 0, 0); }
-            if (m === 'front')   { camTargetPos = new THREE.Vector3(0, 0, 26);    camLookTarget.set(0, 0, 0); }
-            if (m === 'closeup') { camTargetPos = new THREE.Vector3(1.8, 6.2, 9.8); camLookTarget.set(0, 5.2, 1.2); }
-            if (m === 'back')    { camTargetPos = new THREE.Vector3(0, 0, -26);   camLookTarget.set(0, 0, 0); }
-            if (m === 'side')    { camTargetPos = new THREE.Vector3(26, 0, 0);    camLookTarget.set(0, 0, 0); }
-            document.querySelectorAll('.cam-btn').forEach(b => {
-                const active = b.dataset.cam === m;
-                b.classList.toggle('bg-sky-500/25', active);
-                b.classList.toggle('border', active);
-                b.classList.toggle('border-sky-400/30', active);
-            });
-        }
+        ['carrier', 'ring1', 'green', 'orange', 'purple', 'red', 'pins'].forEach(k => {
+            document.getElementById(`col-${k}`).addEventListener('input', (e) => setPartColor(k, e.target.value));
+        });
+
+        // Камера, скриншот и VR-кнопка
         document.querySelectorAll('.cam-btn').forEach(btn => {
             btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
         });
-        controls.addEventListener('start', () => { camTargetPos = null; });
 
-        // Двойной клик по сцене возвращает камеру в изометрию
         renderer.domElement.addEventListener('dblclick', () => {
-            setCameraPreset('iso');
-            showToast('Ракурс: Изометрия');
+            if (!expState.probe) setCameraPreset('iso');
         });
 
-        // Скриншот 3D-сцены в PNG
         document.getElementById('btn-screenshot').addEventListener('click', () => {
-            renderer.render(scene, camera);
-            const link = document.createElement('a');
-            link.download = `biplanetary_gear_${state.feaEnabled ? 'fea' : '3d'}.png`;
-            link.href = renderer.domElement.toDataURL('image/png');
-            link.click();
-            showToast('📸 Скриншот сохранён');
+            try {
+                renderer.render(scene, camera);
+                const link = document.createElement('a');
+                link.download = `biplanetary_gear_${state.feaEnabled ? 'fea' : '3d'}.png`;
+                link.href = renderer.domElement.toDataURL('image/png');
+                link.click();
+                showToast('📸 Скриншот сохранён');
+            } catch {
+                showToast('⚠ Не удалось сделать скриншот');
+            }
         });
 
-        // Горячие клавиши для быстрого управления
+        document.getElementById('btn-enter-vr').addEventListener('click', launchXR);
+        const xrModal = document.getElementById('xr-modal');
+        document.getElementById('xr-modal-close').addEventListener('click', () => xrModal.classList.add('hidden'));
+        document.getElementById('xr-modal-ok').addEventListener('click', () => xrModal.classList.add('hidden'));
+
+        // Горячие клавиши
         window.addEventListener('keydown', (e) => {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
-            if (e.code === 'Space') {
-                e.preventDefault();
-                document.getElementById('btn-play').click();
-                showToast(state.playing ? '▶ Воспроизведение' : '⏸ Пауза');
-            } else if (e.code === 'KeyR') {
-                document.getElementById('btn-reverse').click();
-            } else if (e.code === 'KeyF') {
-                const chk = document.getElementById('chk-fea-enable');
-                chk.checked = !chk.checked;
-                chk.dispatchEvent(new Event('change'));
-                showToast(state.feaEnabled ? 'SolidWorks FEA: ВКЛ' : 'SolidWorks FEA: ВЫКЛ');
-            } else if (e.code === 'KeyE') {
-                setExplode(state.explode > 10 ? 0 : 65);
-                showToast(state.explode > 0 ? `Разнесённый вид: ${state.explode}%` : 'Собранный вид');
-            } else if (e.key === '1') { setCameraPreset('iso'); }
-            else if (e.key === '2')   { setCameraPreset('front'); }
-            else if (e.key === '3')   { setCameraPreset('closeup'); }
-            else if (e.key === '4')   { setCameraPreset('back'); }
-            else if (e.key === '5')   { setCameraPreset('side'); }
-            else if (e.code === 'Escape') {
-                closeCalcPage();
-                document.getElementById('xr-modal').classList.add('hidden');
+            if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+            if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+            else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') toggleReverse();
+            else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') toggleFEA();
+            else if (e.key === 'e' || e.key === 'E' || e.key === 'у' || e.key === 'У') syncExplode(state.explode > 0 ? 0 : 65);
+            else if (e.key === '1') setCameraPreset('iso');
+            else if (e.key === '2') setCameraPreset('front');
+            else if (e.key === '3') setCameraPreset('closeup');
+            else if (e.key === '4') setCameraPreset('back');
+            else if (e.key === '5') setCameraPreset('side');
+            else if (e.key === 'Escape') {
+                calcPage.classList.add('hidden');
+                xrModal.classList.add('hidden');
             }
         });
 
         // =========================================================================
-        // 10. ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ
+        // 9.5. ЭКСПЕРИМЕНТАЛЬНЫЕ ФУНКЦИИ (ИЗОЛИРОВАННЫЙ МОДУЛЬ С ПОЛНЫМ ОТКАТОМ)
+        // =========================================================================
+        const expState = {
+            probe: false,
+            probePinned: false,
+            clip: false,
+            clipAxis: 'x',
+            clipSign: 1,
+            clipPos: 0,
+            deform: false,
+            deformScale: 60,
+            dyno: false,
+            rpm: 120,
+            manual: false,
+            manualDeg: 0,
+            audio: false,
+            audioVol: 0.35
+        };
+
+        function updateExpBadge() {
+            const count = [expState.probe, expState.clip, expState.deform, expState.dyno, expState.audio].filter(Boolean).length;
+            const pill = document.getElementById('exp-active-pill');
+            const badge = document.getElementById('exp-active-count');
+            if (badge) badge.textContent = count;
+            if (pill) {
+                if (count > 0) pill.classList.remove('hidden');
+                else pill.classList.add('hidden');
+            }
+        }
+
+        // --- 1. Щуп напряжений (Probe Tool) ---
+        const probeRaycaster = new THREE.Raycaster();
+        const probePointer = new THREE.Vector2();
+        const probeTooltip = document.getElementById('probe-tooltip');
+        const probeLocalPt = new THREE.Vector3();
+
+        function evaluateProbeStressAt(hit) {
+            const mesh = hit.object;
+            const pIdx = mesh.userData.partIndex;
+            if (pIdx === undefined || pIdx < 0 || !lastCalcResult) return null;
+            const part = lastCalcResult.parts[pIdx];
+            if (!part) return null;
+
+            let localStress = part.sigmaVM * 0.45;
+            const matFea = mesh.material?.userData?.fea;
+            if (matFea) {
+                probeLocalPt.copy(hit.point).applyMatrix4(feaGlobalUniforms.uInvRootMatrix.value);
+                probeLocalPt.z -= matFea.uPartExplodeZ.value;
+                let stressNorm = matFea.uBaseStress.value;
+                const rInv = 1.0 / Math.max(matFea.uHotspotRad.value, 0.001);
+                const faceHalfW = matFea.uFaceHalfW.value;
+                const zBias = matFea.uZBias.value;
+                const hsList = matFea.uHotspots.value;
+                for (let i = 0; i < hsList.length; i++) {
+                    const hs = hsList[i];
+                    if (hs.w <= 0.0001) continue;
+                    const dx = probeLocalPt.x - hs.x;
+                    const dy = probeLocalPt.y - hs.y;
+                    const dz = Math.max(0, Math.abs(probeLocalPt.z - hs.z) - faceHalfW) * zBias;
+                    const d = Math.hypot(dx, dy, dz) * rInv;
+                    const contrib = Math.exp(-d * d * 1.12) * hs.w;
+                    stressNorm = Math.max(stressNorm, contrib) + 0.12 * Math.min(stressNorm, contrib);
+                }
+                localStress = stressNorm * lastScaleMax;
+            }
+            return { part, localStress };
+        }
+
+        function updateProbeAtEvent(e, isClick = false) {
+            try {
+                if (!expState.probe) {
+                    probeTooltip.classList.add('hidden');
+                    return;
+                }
+                if (expState.probePinned && !isClick) return;
+
+                const rect = renderer.domElement.getBoundingClientRect();
+                probePointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                probePointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                probeRaycaster.setFromCamera(probePointer, camera);
+                const hits = probeRaycaster.intersectObjects(probeableMeshes, false);
+
+                if (hits.length === 0) {
+                    if (isClick) {
+                        expState.probePinned = false;
+                        document.getElementById('probe-pin-badge').classList.add('hidden');
+                    }
+                    if (!expState.probePinned) probeTooltip.classList.add('hidden');
+                    return;
+                }
+
+                const res = evaluateProbeStressAt(hits[0]);
+                if (!res) return;
+
+                if (isClick) {
+                    expState.probePinned = !expState.probePinned;
+                    document.getElementById('probe-pin-badge').classList.toggle('hidden', !expState.probePinned);
+                }
+
+                const { part, localStress } = res;
+                const localFos = localStress > 0.01 ? lastCalcResult.mat.yieldMPa / localStress : 99;
+
+                document.getElementById('probe-name').textContent  = part.name;
+                document.getElementById('probe-local').textContent = `${localStress.toFixed(1)} МПа`;
+                document.getElementById('probe-max').textContent   = `${part.sigmaVM.toFixed(1)} МПа`;
+                document.getElementById('probe-ft').textContent    = `${part.Ft.toFixed(1)} Н`;
+                const fosEl = document.getElementById('probe-fos');
+                fosEl.textContent = localFos.toFixed(2);
+                fosEl.className = localFos < 1.0 ? 'text-red-400 font-bold' : (localFos < 1.5 ? 'text-amber-300 font-bold' : 'text-emerald-400 font-bold');
+
+                const tipX = Math.min(window.innerWidth - 224, e.clientX + 16);
+                const tipY = Math.min(window.innerHeight - 135, e.clientY + 16);
+                probeTooltip.style.left = `${tipX}px`;
+                probeTooltip.style.top  = `${tipY}px`;
+                probeTooltip.classList.remove('hidden');
+            } catch {
+                // Изолированный модуль
+            }
+        }
+
+        renderer.domElement.addEventListener('pointermove', (e) => updateProbeAtEvent(e, false));
+        renderer.domElement.addEventListener('click', (e) => updateProbeAtEvent(e, true));
+
+        document.getElementById('chk-exp-probe').addEventListener('change', (e) => {
+            expState.probe = e.target.checked;
+            expState.probePinned = false;
+            document.getElementById('probe-pin-badge').classList.add('hidden');
+            if (!expState.probe) {
+                probeTooltip.classList.add('hidden');
+            } else {
+                showToast('🔍 Наведите курсор на шестерню (клик — закрепить)');
+            }
+            updateExpBadge();
+        });
+
+        // --- 2. Динамическое сечение (Clipping Plane) ---
+        const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+
+        function applyClippingPlane() {
+            try {
+                renderer.localClippingEnabled = expState.clip;
+                if (expState.clip) {
+                    const nx = expState.clipAxis === 'x' ? -expState.clipSign : 0;
+                    const ny = expState.clipAxis === 'y' ? -expState.clipSign : 0;
+                    const nz = expState.clipAxis === 'z' ? -expState.clipSign : 0;
+                    clipPlane.normal.set(nx, ny, nz);
+                    clipPlane.constant = expState.clipPos * expState.clipSign;
+                }
+                for (let i = 0; i < clippableMaterials.length; i++) {
+                    const m = clippableMaterials[i];
+                    m.clippingPlanes = expState.clip ? [clipPlane] : [];
+                    m.clipShadows = expState.clip;
+                    m.side = expState.clip ? THREE.DoubleSide : THREE.FrontSide;
+                    m.needsUpdate = true;
+                }
+                document.getElementById('val-clip-pos').textContent = `${(expState.clipPos * 10).toFixed(1)} мм`;
+            } catch {
+                // Изолированный модуль
+            }
+        }
+
+        document.getElementById('chk-exp-clip').addEventListener('change', (e) => {
+            expState.clip = e.target.checked;
+            document.getElementById('clip-controls').classList.toggle('hidden', !expState.clip);
+            applyClippingPlane();
+            updateExpBadge();
+        });
+
+        document.querySelectorAll('.clip-axis-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                expState.clipAxis = btn.dataset.axis;
+                document.querySelectorAll('.clip-axis-btn').forEach(b => {
+                    const act = b.dataset.axis === expState.clipAxis;
+                    b.className = act
+                        ? 'clip-axis-btn py-1 rounded-lg bg-fuchsia-500 text-slate-950 text-[10px] font-bold transition'
+                        : 'clip-axis-btn py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-semibold transition';
+                });
+                applyClippingPlane();
+            });
+        });
+
+        document.getElementById('btn-clip-flip').addEventListener('click', () => {
+            expState.clipSign *= -1;
+            applyClippingPlane();
+        });
+
+        document.getElementById('slider-clip-pos').addEventListener('input', (e) => {
+            expState.clipPos = parseFloat(e.target.value);
+            applyClippingPlane();
+        });
+
+        // --- 3. Упругая деформация в режиме FEA ---
+        function applyElasticDeform() {
+            if (!expState.deform || !lastCalcResult) {
+                feaGlobalUniforms.uDeformAmp.value = 0.0;
+                return;
+            }
+            const mat = lastCalcResult.mat;
+            const stiffnessFactor = Math.sqrt(2300 / mat.E_MPa);
+            const loadFactor = Math.min(2.5, state.torqueNm / 10);
+            feaGlobalUniforms.uDeformAmp.value = loadFactor * stiffnessFactor * (expState.deformScale / 60);
+        }
+
+        document.getElementById('chk-exp-deform').addEventListener('change', (e) => {
+            expState.deform = e.target.checked;
+            document.getElementById('deform-controls').classList.toggle('hidden', !expState.deform);
+            if (expState.deform && !state.feaEnabled) {
+                toggleFEA(true);
+            }
+            applyElasticDeform();
+            updateExpBadge();
+        });
+
+        document.getElementById('slider-deform-scale').addEventListener('input', (e) => {
+            expState.deformScale = parseInt(e.target.value, 10);
+            document.getElementById('val-deform-scale').textContent = `${expState.deformScale}×`;
+            applyElasticDeform();
+        });
+
+        // --- 4. Динамометр (RPM, Мощность, Ресурс) и Ручной привод ---
+        function updateDynoReadout() {
+            const box = document.getElementById('dyno-readout');
+            if (!box || !lastCalcResult) return;
+            const omega = (expState.rpm * 2 * Math.PI) / 60;
+            const pIn   = state.torqueNm * omega;
+            const pOut  = pIn * lastCalcResult.etaTotal;
+            const pLoss = pIn - pOut;
+            const fos   = lastCalcResult.maxPart.fos;
+            // Ориентировочный ресурс зубьев по кривой Велера (m ≈ 6)
+            let lifeStr = '> 10 000 ч';
+            if (fos < 0.95) lifeStr = '< 1 мин (слом)';
+            else if (fos < 1.2) lifeStr = `${Math.max(1, Math.round(Math.pow(fos, 6) * 12))} ч`;
+            else if (fos < 1.8) lifeStr = `${Math.round(Math.pow(fos, 6) * 45)} ч`;
+
+            box.innerHTML = `
+                <div>P_вх: <span class="text-sky-300 font-semibold">${pIn.toFixed(1)} Вт</span></div>
+                <div>P_вых: <span class="text-emerald-300 font-semibold">${pOut.toFixed(1)} Вт</span></div>
+                <div>Нагрев: <span class="text-amber-300 font-semibold">${pLoss.toFixed(1)} Вт</span></div>
+                <div>Ресурс: <span class="${fos < 1 ? 'text-red-400' : 'text-fuchsia-300'} font-semibold">${lifeStr}</span></div>
+            `;
+        }
+
+        document.getElementById('chk-exp-dyno').addEventListener('change', (e) => {
+            expState.dyno = e.target.checked;
+            document.getElementById('dyno-controls').classList.toggle('hidden', !expState.dyno);
+            if (!expState.dyno) {
+                expState.manual = false;
+                document.getElementById('chk-exp-manual').checked = false;
+                document.getElementById('manual-controls').classList.add('hidden');
+            } else {
+                updateDynoReadout();
+            }
+            updateExpBadge();
+        });
+
+        document.getElementById('slider-dyno-rpm').addEventListener('input', (e) => {
+            expState.rpm = parseInt(e.target.value, 10);
+            document.getElementById('val-dyno-rpm').textContent = `${expState.rpm} об/мин`;
+            updateDynoReadout();
+        });
+
+        document.getElementById('chk-exp-manual').addEventListener('change', (e) => {
+            expState.manual = e.target.checked;
+            document.getElementById('manual-controls').classList.toggle('hidden', !expState.manual);
+            if (expState.manual) {
+                const deg = Math.round((((state.inputAngle * 180) / Math.PI) % 720 + 720) % 720);
+                expState.manualDeg = deg;
+                document.getElementById('slider-manual-angle').value = deg;
+                document.getElementById('val-manual-angle').textContent = `${deg}°`;
+            }
+        });
+
+        document.getElementById('slider-manual-angle').addEventListener('input', (e) => {
+            expState.manualDeg = parseFloat(e.target.value);
+            document.getElementById('val-manual-angle').textContent = `${expState.manualDeg}°`;
+            state.inputAngle = (expState.manualDeg * Math.PI) / 180;
+            applyKinematics();
+        });
+
+        // --- 5. Процедурный звук шестерён (Web Audio API, без внешних файлов) ---
+        let audioCtx = null;
+        let audioMasterGain = null;
+        let audioOscMain = null;
+        let audioOscSub = null;
+        let audioFilter = null;
+
+        function startProceduralAudio() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) { showToast('⚠ Web Audio не поддерживается'); return; }
+                if (!audioCtx) {
+                    audioCtx = new AC();
+                    audioMasterGain = audioCtx.createGain();
+                    audioMasterGain.gain.value = 0.0;
+
+                    audioFilter = audioCtx.createBiquadFilter();
+                    audioFilter.type = 'bandpass';
+                    audioFilter.frequency.value = 420;
+                    audioFilter.Q.value = 2.4;
+
+                    audioOscMain = audioCtx.createOscillator();
+                    audioOscMain.type = 'triangle';
+                    audioOscMain.frequency.value = 120;
+
+                    audioOscSub = audioCtx.createOscillator();
+                    audioOscSub.type = 'sawtooth';
+                    audioOscSub.frequency.value = 60;
+
+                    const subGain = audioCtx.createGain();
+                    subGain.gain.value = 0.25;
+
+                    audioOscMain.connect(audioFilter);
+                    audioOscSub.connect(subGain);
+                    subGain.connect(audioFilter);
+                    audioFilter.connect(audioMasterGain);
+                    audioMasterGain.connect(audioCtx.destination);
+
+                    audioOscMain.start();
+                    audioOscSub.start();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            } catch {
+                // Изолированный модуль
+            }
+        }
+
+        function stopProceduralAudio() {
+            try {
+                if (audioMasterGain && audioCtx) {
+                    audioMasterGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.05);
+                }
+                if (audioCtx && audioCtx.state === 'running') {
+                    setTimeout(() => {
+                        if (!expState.audio && audioCtx && audioCtx.state === 'running') {
+                            audioCtx.suspend();
+                        }
+                    }, 120);
+                }
+            } catch {
+                // Изолированный модуль
+            }
+        }
+
+        function updateProceduralAudio(effectiveSpeed) {
+            if (!expState.audio || !audioCtx || !audioMasterGain || audioCtx.state !== 'running') return;
+            try {
+                const isMoving = (state.playing && !expState.manual) && effectiveSpeed > 0.02;
+                const isMetal = state.matKey === 'al6061' || state.matKey === 'steel45';
+                const fos = lastCalcResult ? lastCalcResult.maxPart.fos : 2.0;
+                const overload = fos < 1.0 ? 1.45 : 1.0;
+
+                const baseFreq = (isMetal ? 185 : 95) * (0.45 + effectiveSpeed * 0.55) * overload;
+                audioOscMain.frequency.setTargetAtTime(Math.min(900, baseFreq), audioCtx.currentTime, 0.06);
+                audioOscSub.frequency.setTargetAtTime(Math.min(450, baseFreq * 0.5), audioCtx.currentTime, 0.06);
+                audioFilter.frequency.setTargetAtTime(isMetal ? 1150 : 380, audioCtx.currentTime, 0.08);
+                audioFilter.Q.setTargetAtTime(isMetal ? 4.2 : 1.8, audioCtx.currentTime, 0.08);
+
+                const targetVol = isMoving ? expState.audioVol * 0.16 * (fos < 1.0 ? 1.35 : 1.0) : 0.0;
+                audioMasterGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.06);
+            } catch {
+                // Изолированный модуль
+            }
+        }
+
+        document.getElementById('chk-exp-audio').addEventListener('change', (e) => {
+            expState.audio = e.target.checked;
+            document.getElementById('audio-controls').classList.toggle('hidden', !expState.audio);
+            if (expState.audio) startProceduralAudio();
+            else stopProceduralAudio();
+            updateExpBadge();
+        });
+
+        document.getElementById('slider-audio-vol').addEventListener('input', (e) => {
+            expState.audioVol = parseInt(e.target.value, 10) / 100;
+            document.getElementById('val-audio-vol').textContent = `${e.target.value}%`;
+        });
+
+        // --- 6. Экспорт 3D (Binary STL в мм) и отчёта (CSV) ---
+        document.getElementById('btn-exp-stl').addEventListener('click', () => {
+            try {
+                rootGroup.updateMatrixWorld(true);
+                const invRoot = rootGroup.matrixWorld.clone().invert();
+                const scaleMM = 10.0; // 1 ед. сцены = 10 мм
+                let triCount = 0;
+                const meshList = [];
+
+                rootGroup.traverse((obj) => {
+                    if (!obj.isMesh || !obj.visible || obj.material === feaWireMaterial) return;
+                    if (obj.parent && !obj.parent.visible) return;
+                    const geo = obj.geometry;
+                    const pos = geo && geo.attributes && geo.attributes.position;
+                    if (!pos) return;
+                    const count = geo.index ? geo.index.count : pos.count;
+                    if (count < 3) return;
+                    triCount += Math.floor(count / 3);
+                    meshList.push(obj);
+                });
+
+                const buffer = new ArrayBuffer(84 + triCount * 50);
+                const view = new DataView(buffer);
+                const header = 'Biplanetary Gear 3D Export (mm)';
+                for (let i = 0; i < header.length; i++) view.setUint8(i, header.charCodeAt(i));
+                view.setUint32(80, triCount, true);
+
+                let offset = 84;
+                const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
+                const cb = new THREE.Vector3(), ab = new THREE.Vector3();
+                const matRel = new THREE.Matrix4();
+
+                for (const obj of meshList) {
+                    matRel.multiplyMatrices(invRoot, obj.matrixWorld);
+                    const geo = obj.geometry;
+                    const pos = geo.attributes.position;
+                    const idx = geo.index;
+                    const count = idx ? idx.count : pos.count;
+
+                    for (let i = 0; i + 2 < count; i += 3) {
+                        const ia = idx ? idx.getX(i)     : i;
+                        const ib = idx ? idx.getX(i + 1) : i + 1;
+                        const ic = idx ? idx.getX(i + 2) : i + 2;
+
+                        vA.fromBufferAttribute(pos, ia).applyMatrix4(matRel).multiplyScalar(scaleMM);
+                        vB.fromBufferAttribute(pos, ib).applyMatrix4(matRel).multiplyScalar(scaleMM);
+                        vC.fromBufferAttribute(pos, ic).applyMatrix4(matRel).multiplyScalar(scaleMM);
+
+                        cb.subVectors(vC, vB);
+                        ab.subVectors(vA, vB);
+                        cb.cross(ab).normalize();
+
+                        view.setFloat32(offset,      cb.x, true); offset += 4;
+                        view.setFloat32(offset,      cb.y, true); offset += 4;
+                        view.setFloat32(offset,      cb.z, true); offset += 4;
+                        view.setFloat32(offset,      vA.x, true); offset += 4;
+                        view.setFloat32(offset,      vA.y, true); offset += 4;
+                        view.setFloat32(offset,      vA.z, true); offset += 4;
+                        view.setFloat32(offset,      vB.x, true); offset += 4;
+                        view.setFloat32(offset,      vB.y, true); offset += 4;
+                        view.setFloat32(offset,      vB.z, true); offset += 4;
+                        view.setFloat32(offset,      vC.x, true); offset += 4;
+                        view.setFloat32(offset,      vC.y, true); offset += 4;
+                        view.setFloat32(offset,      vC.z, true); offset += 4;
+                        view.setUint16(offset, 0, true); offset += 2;
+                    }
+                }
+
+                const blob = new Blob([buffer], { type: 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `biplanetary_gear_${state.explode > 0 ? 'exploded' : 'assembled'}.stl`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast(`📦 STL сохранён (${triCount.toLocaleString('ru-RU')} треуг.)`);
+            } catch {
+                showToast('⚠ Ошибка при экспорте STL');
+            }
+        });
+
+        document.getElementById('btn-exp-csv').addEventListener('click', () => {
+            try {
+                if (!lastCalcResult) updateFEACalculation();
+                const { mat, Tin, Tout, parts } = lastCalcResult;
+                const rows = [
+                    ['Материал', mat.name, 'Предел текучести (МПа)', mat.yieldMPa, 'Момент входа (Н·м)', Tin.toFixed(2), 'Момент выхода (Н·м)', Tout.toFixed(2)],
+                    [],
+                    ['Деталь / Узел', 'Z', 'Модуль m (мм)', 'Ширина b (мм)', 'Момент T (Н·м)', 'Сила F_t (Н)', 'Изгиб σ_F (МПа)', 'Контакт σ_H (МПа)', 'Мизес σ_vM (МПа)', 'Запас FOS']
+                ];
+                parts.forEach(p => {
+                    rows.push([
+                        p.name, p.Z, p.m, p.b,
+                        p.T.toFixed(2), p.Ft.toFixed(1),
+                        p.sigmaF.toFixed(2), p.sigmaH.toFixed(2),
+                        p.sigmaVM.toFixed(2), p.fos.toFixed(2)
+                    ]);
+                });
+                const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `biplanetary_fea_${state.matKey}_${Tin.toFixed(1)}Nm.csv`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('📄 Отчёт CSV сохранён');
+            } catch {
+                showToast('⚠ Ошибка при экспорте CSV');
+            }
+        });
+
+        // Связь FEA-пересчёта с экспериментальными модулями
+        syncExpWithFEA = () => {
+            try {
+                if (expState.deform) applyElasticDeform();
+                if (expState.dyno) updateDynoReadout();
+            } catch {
+                // Изолированный модуль
+            }
+        };
+
+        // --- МГНОВЕННЫЙ ОТКАТ ВСЕХ ЭКСПЕРИМЕНТАЛЬНЫХ ФУНКЦИЙ ---
+        function rollbackAllExperimental() {
+            expState.probe = false;
+            expState.probePinned = false;
+            expState.clip = false;
+            expState.clipAxis = 'x';
+            expState.clipSign = 1;
+            expState.clipPos = 0;
+            expState.deform = false;
+            expState.deformScale = 60;
+            expState.dyno = false;
+            expState.manual = false;
+            expState.audio = false;
+
+            document.getElementById('chk-exp-probe').checked = false;
+            document.getElementById('probe-pin-badge').classList.add('hidden');
+            probeTooltip.classList.add('hidden');
+
+            document.getElementById('chk-exp-clip').checked = false;
+            document.getElementById('clip-controls').classList.add('hidden');
+            document.getElementById('slider-clip-pos').value = 0;
+            applyClippingPlane();
+
+            document.getElementById('chk-exp-deform').checked = false;
+            document.getElementById('deform-controls').classList.add('hidden');
+            document.getElementById('slider-deform-scale').value = 60;
+            document.getElementById('val-deform-scale').textContent = '60×';
+            feaGlobalUniforms.uDeformAmp.value = 0.0;
+
+            document.getElementById('chk-exp-dyno').checked = false;
+            document.getElementById('dyno-controls').classList.add('hidden');
+            document.getElementById('chk-exp-manual').checked = false;
+            document.getElementById('manual-controls').classList.add('hidden');
+
+            document.getElementById('chk-exp-audio').checked = false;
+            document.getElementById('audio-controls').classList.add('hidden');
+            stopProceduralAudio();
+
+            updateExpBadge();
+            showToast('↺ Все экспериментальные функции откачены');
+        }
+
+        document.getElementById('btn-exp-rollback').addEventListener('click', rollbackAllExperimental);
+        document.getElementById('btn-exp-quick-rollback').addEventListener('click', rollbackAllExperimental);
+
+        // =========================================================================
+        // 10. ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ, АДАПТИВНОСТЬ И ЗАПУСК
         // =========================================================================
         const clock = new THREE.Clock();
         const tempVec = new THREE.Vector3();
         const invRigMat = new THREE.Matrix4();
+        const targetGrabMat = new THREE.Matrix4();
 
-        renderer.setAnimationLoop(() => {
+        function animate() {
             const dt = Math.min(clock.getDelta(), 0.05);
-            if (state.playing) state.inputAngle += dt * 0.45 * state.speed * state.direction;
+            const effectiveSpeed = expState.dyno ? (expState.rpm / 60) : state.speed;
+
+            // Вращение редуктора
+            if (state.playing && !expState.manual) {
+                state.inputAngle += dt * 0.95 * effectiveSpeed * state.direction;
+            }
+
             applyKinematics();
 
-            if (grabbedByController) {
-                const m = new THREE.Matrix4().multiplyMatrices(grabbedByController.matrixWorld, grabOffsetMatrix);
-                m.decompose(rigGroup.position, rigGroup.quaternion, rigGroup.scale);
+            // Обновление WebXR-контроллеров и захвата в руках (Meta Quest 3S)
+            if (renderer.xr.isPresenting) {
+                pollXRGamepads(dt);
+                if (grabbedByController) {
+                    targetGrabMat.multiplyMatrices(grabbedByController.matrixWorld, grabOffsetMatrix);
+                    targetGrabMat.decompose(rigGroup.position, rigGroup.quaternion, rigGroup.scale);
+                }
+            } else {
+                // Плавный перелёт камеры к выбранному ракурсу
+                if (camTargetPos) {
+                    camera.position.lerp(camTargetPos, 0.11);
+                    controls.target.lerp(camLookTarget, 0.11);
+                    if (camera.position.distanceTo(camTargetPos) < 0.08 && controls.target.distanceTo(camLookTarget) < 0.08) {
+                        camera.position.copy(camTargetPos);
+                        controls.target.copy(camLookTarget);
+                        camTargetPos = null;
+                    }
+                }
+                controls.update();
             }
-            if (renderer.xr.isPresenting) pollXRGamepads(dt);
 
+            // Обновление мировых матриц, обратной матрицы для FEA-шейдера и горячих точек
             scene.updateMatrixWorld(true);
-
-            if (state.feaEnabled) {
-                feaGlobalUniforms.uInvRootMatrix.value.copy(rootGroup.matrixWorld).invert();
-                updateFEAHotspotsLocal();
+            feaGlobalUniforms.uInvRootMatrix.value.copy(rootGroup.matrixWorld).invert();
+            if (expState.deform) {
+                feaGlobalUniforms.uDeformPhase.value += dt * 4.5 * Math.max(0.4, effectiveSpeed);
+            }
+            if (state.feaEnabled || expState.probe) {
+                updateFEAHotspots();
             }
 
+            // Обновление 3D-траекторий в системе координат rigGroup
             invRigMat.copy(rigGroup.matrixWorld).invert();
             for (let i = 0; i < allTrails.length; i++) {
                 allTrails[i].update(tempVec, invRigMat);
             }
 
-            if (camTargetPos && !renderer.xr.isPresenting) {
-                camera.position.lerp(camTargetPos, 0.1);
-                controls.target.lerp(camLookTarget, 0.1);
-                if (camera.position.distanceTo(camTargetPos) < 0.08) camTargetPos = null;
+            // Обновление процедурного звука
+            if (expState.audio) {
+                updateProceduralAudio(effectiveSpeed);
             }
 
-            controls.update();
             renderer.render(scene, camera);
-        });
+        }
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
@@ -2471,8 +3369,21 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        applyKinematics();
-        updateFEACalculation();
+        let appStarted = false;
+        function startApp() {
+            if (appStarted) return;
+            appStarted = true;
+            applyExplodedView(state.explode);
+            updateFEACalculation();
+            applyKinematics();
+            renderer.setAnimationLoop(animate);
+        }
+
+        if (document.readyState === 'complete') {
+            startApp();
+        } else {
+            window.addEventListener('load', startApp);
+        }
     </script>
 </body>
 </html>
