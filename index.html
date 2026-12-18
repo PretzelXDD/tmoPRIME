@@ -551,6 +551,7 @@
                 <div>• <b>Левый стик:</b> разнесённый вид (Exploded) и скорость</div>
                 <div>• <b>Правый стик:</b> масштаб и поворот</div>
                 <div>• <b>Кнопки A / B:</b> переключение FEA и Пауза</div>
+                <div>• <b>3D-панель слева:</b> вкладка <b>🧪 Лаб</b> (разрез, деформация, звук, динамометр) и кнопка <b>✕ Выйти из VR</b></div>
             </div>
             <button id="xr-modal-ok" class="w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-xs transition">Понятно</button>
         </div>
@@ -2112,66 +2113,130 @@
         const xrRaycaster = new THREE.Raycaster();
         const xrTempMatrix = new THREE.Matrix4();
         const xrPrevButtons = { left: {}, right: {} };
+        const xrControllers = [];
 
         let vrPanelMesh = null;
         let vrPanelCanvas = null;
         let vrPanelCtx = null;
         let vrPanelTex = null;
+        let vrPanelPage = 'main'; // 'main' | 'exp'
+        let vrHoveredBtnId = null;
 
         let vrLegendMesh = null;
         let vrLegendCanvas = null;
         let vrLegendCtx = null;
         let vrLegendTex = null;
 
-        const vrPanelButtons = [
-            { id: 'play',    x: 20,  y: 78,  w: 224, h: 66 },
-            { id: 'fea',     x: 268, y: 78,  w: 224, h: 66 },
-            { id: 'explode', x: 20,  y: 162, w: 224, h: 66 },
-            { id: 'trails',  x: 268, y: 162, w: 224, h: 66 },
-            { id: 'reset',   x: 20,  y: 246, w: 472, h: 54 }
-        ];
+        const VR_PANEL_W = 512;
+        const VR_PANEL_H = 420;
+
+        function getActiveExpCount() {
+            return [expState.probe, expState.clip, expState.deform, expState.dyno, expState.audio].filter(Boolean).length;
+        }
+
+        function getActiveVRButtons() {
+            const expCnt = getActiveExpCount();
+            const headerTabs = [
+                { id: 'tab_main', x: 268, y: 18, w: 108, h: 40, label: '⚙ Осн.', active: vrPanelPage === 'main', kind: 'tab' },
+                { id: 'tab_exp',  x: 384, y: 18, w: 108, h: 40, label: expCnt > 0 ? `🧪 Лаб (${expCnt})` : '🧪 Лаб', active: vrPanelPage === 'exp', kind: 'tabExp' }
+            ];
+
+            let bodyBtns;
+            if (vrPanelPage === 'main') {
+                bodyBtns = [
+                    { id: 'play',    x: 20,  y: 82,  w: 224, h: 68, label: state.playing ? '⏸ Пауза' : '▶ Старт', active: state.playing },
+                    { id: 'fea',     x: 268, y: 82,  w: 224, h: 68, label: state.feaEnabled ? '🔥 FEA: ВКЛ' : '🔥 FEA: ВЫКЛ', active: state.feaEnabled },
+                    { id: 'explode', x: 20,  y: 166, w: 224, h: 68, label: `Вынос: ${state.explode}%`, active: state.explode > 0 },
+                    { id: 'trails',  x: 268, y: 166, w: 224, h: 68, label: state.trailMode !== 'off' ? '✨ След: ВКЛ' : '✨ След: ВЫКЛ', active: state.trailMode !== 'off' },
+                    { id: 'reverse', x: 20,  y: 250, w: 224, h: 68, label: state.direction > 0 ? '⇄ Ход: Прямой' : '⇄ Ход: Реверс', active: state.direction < 0 },
+                    { id: 'tab_exp', x: 268, y: 250, w: 224, h: 68, label: expCnt > 0 ? `🧪 Лаб. настр. (${expCnt})` : '🧪 Лаб. настройки', active: expCnt > 0, kind: 'expAccent' }
+                ];
+            } else {
+                bodyBtns = [
+                    { id: 'exp_clip',      x: 20,  y: 82,  w: 224, h: 68, label: `✂️ Разрез: ${expState.clip ? 'ВКЛ' : 'ВЫКЛ'}`, active: expState.clip, kind: 'expAccent' },
+                    { id: 'exp_clip_axis', x: 268, y: 82,  w: 224, h: 68, label: `📐 Ось: ${expState.clipAxis.toUpperCase()} (${expState.clipSign > 0 ? '+' : '−'})`, active: expState.clip, kind: 'expAccent' },
+                    { id: 'exp_deform',    x: 20,  y: 166, w: 224, h: 68, label: `🌊 Деформ: ${expState.deform ? 'ВКЛ' : 'ВЫКЛ'}`, active: expState.deform, kind: 'expAccent' },
+                    { id: 'exp_audio',     x: 268, y: 166, w: 224, h: 68, label: `🔊 Звук: ${expState.audio ? 'ВКЛ' : 'ВЫКЛ'}`, active: expState.audio, kind: 'expAccent' },
+                    { id: 'exp_dyno',      x: 20,  y: 250, w: 224, h: 68, label: `⚡ Динамо: ${expState.dyno ? 'ВКЛ' : 'ВЫКЛ'}`, active: expState.dyno, kind: 'expAccent' },
+                    { id: 'exp_rollback',  x: 268, y: 250, w: 224, h: 68, label: '↺ Откатить Лаб', active: false, kind: 'warn' }
+                ];
+            }
+
+            const footerBtns = [
+                { id: 'reset',   x: 20,  y: 338, w: 224, h: 60, label: '↺ Сброс позы', active: false },
+                { id: 'exit_vr', x: 268, y: 338, w: 224, h: 60, label: '✕ Выйти из VR', active: false, kind: 'danger' }
+            ];
+
+            return [...headerTabs, ...bodyBtns, ...footerBtns];
+        }
 
         function drawVRPanelCanvas() {
             if (!vrPanelCtx || !vrPanelTex) return;
             const ctx = vrPanelCtx;
-            ctx.clearRect(0, 0, 512, 320);
+            ctx.clearRect(0, 0, VR_PANEL_W, VR_PANEL_H);
 
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+            ctx.strokeStyle = vrPanelPage === 'exp' ? 'rgba(217, 70, 239, 0.65)' : 'rgba(56, 189, 248, 0.55)';
             ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.roundRect(6, 6, 500, 308, 22);
+            ctx.roundRect(6, 6, VR_PANEL_W - 12, VR_PANEL_H - 12, 22);
             ctx.fill();
             ctx.stroke();
 
             ctx.fillStyle = '#f8fafc';
-            ctx.font = 'bold 24px Inter, sans-serif';
-            ctx.fillText('Quest 3S • Управление редуктором', 24, 48);
+            ctx.font = 'bold 21px Inter, sans-serif';
+            ctx.textAlign = 'start';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText('Quest 3S • Редуктор', 22, 46);
 
-            const drawBtn = (b, label, active) => {
-                ctx.fillStyle = active ? '#0284c7' : 'rgba(255,255,255,0.12)';
-                ctx.strokeStyle = active ? '#38bdf8' : 'rgba(255,255,255,0.22)';
-                ctx.lineWidth = 2;
+            // Разделитель шапки
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(20, 68);
+            ctx.lineTo(VR_PANEL_W - 20, 68);
+            ctx.stroke();
+
+            const buttons = getActiveVRButtons();
+            for (const b of buttons) {
+                const isHover = vrHoveredBtnId === b.id;
+                let fill = b.active ? '#0284c7' : 'rgba(255, 255, 255, 0.11)';
+                let stroke = b.active ? '#38bdf8' : 'rgba(255, 255, 255, 0.22)';
+
+                if (b.kind === 'tabExp' || b.kind === 'expAccent') {
+                    fill = b.active ? '#a21caf' : 'rgba(217, 70, 239, 0.16)';
+                    stroke = b.active ? '#f0abfc' : 'rgba(217, 70, 239, 0.42)';
+                } else if (b.kind === 'warn') {
+                    fill = 'rgba(245, 158, 11, 0.22)';
+                    stroke = 'rgba(251, 191, 36, 0.55)';
+                } else if (b.kind === 'danger') {
+                    fill = '#b91c1c';
+                    stroke = '#fca5a5';
+                }
+
+                if (isHover) {
+                    stroke = '#ffffff';
+                    ctx.lineWidth = 3.5;
+                } else {
+                    ctx.lineWidth = 2;
+                }
+
+                ctx.fillStyle = fill;
+                ctx.strokeStyle = stroke;
                 ctx.beginPath();
-                ctx.roundRect(b.x, b.y, b.w, b.h, 14);
+                ctx.roundRect(b.x, b.y, b.w, b.h, b.kind && b.kind.startsWith('tab') ? 10 : 14);
                 ctx.fill();
                 ctx.stroke();
 
                 ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 20px Inter, sans-serif';
+                ctx.font = b.kind && b.kind.startsWith('tab') ? 'bold 16px Inter, sans-serif' : 'bold 18px Inter, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2);
-                ctx.textAlign = 'start';
-                ctx.textBaseline = 'alphabetic';
-            };
+                ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2);
+            }
 
-            drawBtn(vrPanelButtons[0], state.playing ? '⏸ Пауза' : '▶ Старт', state.playing);
-            drawBtn(vrPanelButtons[1], state.feaEnabled ? 'FEA: ВКЛ' : 'FEA: ВЫКЛ', state.feaEnabled);
-            drawBtn(vrPanelButtons[2], `Вынос: ${state.explode}%`, state.explode > 0);
-            drawBtn(vrPanelButtons[3], state.trailMode !== 'off' ? 'След: ВКЛ' : 'След: ВЫКЛ', state.trailMode !== 'off');
-            drawBtn(vrPanelButtons[4], '↺ Сбросить положение модели', false);
-
+            ctx.textAlign = 'start';
+            ctx.textBaseline = 'alphabetic';
             vrPanelTex.needsUpdate = true;
         }
 
@@ -2221,15 +2286,15 @@
 
         function initVRUI() {
             vrPanelCanvas = document.createElement('canvas');
-            vrPanelCanvas.width = 512;
-            vrPanelCanvas.height = 320;
+            vrPanelCanvas.width = VR_PANEL_W;
+            vrPanelCanvas.height = VR_PANEL_H;
             vrPanelCtx = vrPanelCanvas.getContext('2d');
             vrPanelTex = new THREE.CanvasTexture(vrPanelCanvas);
             vrPanelMesh = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.52, 0.325),
+                new THREE.PlaneGeometry(0.54, 0.54 * (VR_PANEL_H / VR_PANEL_W)),
                 new THREE.MeshBasicMaterial({ map: vrPanelTex, transparent: true, side: THREE.DoubleSide })
             );
-            vrPanelMesh.position.set(-0.48, 1.15, -0.78);
+            vrPanelMesh.position.set(-0.50, 1.15, -0.78);
             vrPanelMesh.rotation.y = 0.38;
             vrPanelMesh.visible = false;
             scene.add(vrPanelMesh);
@@ -2243,14 +2308,144 @@
                 new THREE.PlaneGeometry(0.24, 0.36),
                 new THREE.MeshBasicMaterial({ map: vrLegendTex, transparent: true, side: THREE.DoubleSide })
             );
-            vrLegendMesh.position.set(0.46, 1.18, -0.74);
+            vrLegendMesh.position.set(0.48, 1.18, -0.74);
             vrLegendMesh.rotation.y = -0.35;
             vrLegendMesh.visible = false;
             scene.add(vrLegendMesh);
-
-            drawVRPanelCanvas();
         }
         initVRUI();
+
+        async function exitXR() {
+            try {
+                const session = renderer.xr.getSession();
+                if (session) await session.end();
+            } catch {
+                // Безопасный выход из WebXR
+            }
+        }
+
+        function handleVRButtonClick(id) {
+            try {
+                if (id === 'tab_main') {
+                    vrPanelPage = 'main';
+                } else if (id === 'tab_exp') {
+                    vrPanelPage = 'exp';
+                } else if (id === 'play') {
+                    togglePlay();
+                } else if (id === 'fea') {
+                    toggleFEA();
+                } else if (id === 'explode') {
+                    syncExplode(state.explode < 40 ? 50 : (state.explode < 90 ? 100 : 0));
+                } else if (id === 'trails') {
+                    state.trailMode = state.trailMode === 'off' ? 'pin1' : 'off';
+                    document.getElementById('select-trail-mode').value = state.trailMode;
+                    applyTrailMode(state.trailMode);
+                } else if (id === 'reverse') {
+                    toggleReverse();
+                } else if (id === 'reset') {
+                    rigGroup.position.set(0, 1.18, -0.62);
+                    rigGroup.quaternion.identity();
+                    rigGroup.scale.setScalar(0.022);
+                } else if (id === 'exit_vr') {
+                    exitXR();
+                    return;
+                } else if (id === 'exp_clip') {
+                    expState.clip = !expState.clip;
+                    document.getElementById('chk-exp-clip').checked = expState.clip;
+                    document.getElementById('clip-controls').classList.toggle('hidden', !expState.clip);
+                    applyClippingPlane();
+                    updateExpBadge();
+                } else if (id === 'exp_clip_axis') {
+                    if (!expState.clip) {
+                        expState.clip = true;
+                        document.getElementById('chk-exp-clip').checked = true;
+                        document.getElementById('clip-controls').classList.remove('hidden');
+                    } else {
+                        const seq = [
+                            ['x', 1], ['y', 1], ['z', 1],
+                            ['x', -1], ['y', -1], ['z', -1]
+                        ];
+                        const curIdx = seq.findIndex(([ax, sg]) => ax === expState.clipAxis && sg === expState.clipSign);
+                        const [nextAx, nextSg] = seq[(curIdx + 1) % seq.length];
+                        expState.clipAxis = nextAx;
+                        expState.clipSign = nextSg;
+                    }
+                    document.querySelectorAll('.clip-axis-btn').forEach(b => {
+                        const act = b.dataset.axis === expState.clipAxis;
+                        b.className = act
+                            ? 'clip-axis-btn py-1 rounded-lg bg-fuchsia-500 text-slate-950 text-[10px] font-bold transition'
+                            : 'clip-axis-btn py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-semibold transition';
+                    });
+                    applyClippingPlane();
+                    updateExpBadge();
+                } else if (id === 'exp_deform') {
+                    expState.deform = !expState.deform;
+                    document.getElementById('chk-exp-deform').checked = expState.deform;
+                    document.getElementById('deform-controls').classList.toggle('hidden', !expState.deform);
+                    if (expState.deform && !state.feaEnabled) toggleFEA(true);
+                    applyElasticDeform();
+                    updateExpBadge();
+                } else if (id === 'exp_audio') {
+                    expState.audio = !expState.audio;
+                    document.getElementById('chk-exp-audio').checked = expState.audio;
+                    document.getElementById('audio-controls').classList.toggle('hidden', !expState.audio);
+                    if (expState.audio) startProceduralAudio();
+                    else stopProceduralAudio();
+                    updateExpBadge();
+                } else if (id === 'exp_dyno') {
+                    expState.dyno = !expState.dyno;
+                    document.getElementById('chk-exp-dyno').checked = expState.dyno;
+                    document.getElementById('dyno-controls').classList.toggle('hidden', !expState.dyno);
+                    if (!expState.dyno) {
+                        expState.manual = false;
+                        document.getElementById('chk-exp-manual').checked = false;
+                        document.getElementById('manual-controls').classList.add('hidden');
+                    } else {
+                        updateDynoReadout();
+                    }
+                    updateExpBadge();
+                } else if (id === 'exp_rollback') {
+                    rollbackAllExperimental();
+                }
+                drawVRPanelCanvas();
+            } catch {
+                // Изолированный обработчик VR-панели
+            }
+        }
+
+        function raycastVRPanel(ctrl) {
+            if (!vrPanelMesh || !vrPanelMesh.visible) return null;
+            xrTempMatrix.identity().extractRotation(ctrl.matrixWorld);
+            xrRaycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+            xrRaycaster.ray.direction.set(0, 0, -1).applyMatrix4(xrTempMatrix);
+            const hits = xrRaycaster.intersectObject(vrPanelMesh, false);
+            if (hits.length === 0 || !hits[0].uv) return null;
+            const px = hits[0].uv.x * VR_PANEL_W;
+            const py = (1 - hits[0].uv.y) * VR_PANEL_H;
+            const buttons = getActiveVRButtons();
+            for (const b of buttons) {
+                if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
+                    return b.id;
+                }
+            }
+            return null;
+        }
+
+        function updateVRPanelHover() {
+            if (!renderer.xr.isPresenting || !vrPanelMesh || !vrPanelMesh.visible) return;
+            let foundId = null;
+            for (const ctrl of xrControllers) {
+                const hitId = raycastVRPanel(ctrl);
+                if (hitId) {
+                    foundId = hitId;
+                    break;
+                }
+            }
+            if (foundId !== vrHoveredBtnId) {
+                vrHoveredBtnId = foundId;
+                drawVRPanelCanvas();
+            }
+        }
 
         function createXRController(index) {
             const ctrl = renderer.xr.getController(index);
@@ -2264,33 +2459,10 @@
 
             const handleGrabStart = () => {
                 if (!renderer.xr.isPresenting) return;
-                if (vrPanelMesh && vrPanelMesh.visible) {
-                    xrTempMatrix.identity().extractRotation(ctrl.matrixWorld);
-                    xrRaycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
-                    xrRaycaster.ray.direction.set(0, 0, -1).applyMatrix4(xrTempMatrix);
-                    const hits = xrRaycaster.intersectObject(vrPanelMesh, false);
-                    if (hits.length > 0 && hits[0].uv) {
-                        const px = hits[0].uv.x * 512;
-                        const py = (1 - hits[0].uv.y) * 320;
-                        for (const b of vrPanelButtons) {
-                            if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
-                                if (b.id === 'play') togglePlay();
-                                else if (b.id === 'fea') toggleFEA();
-                                else if (b.id === 'explode') syncExplode(state.explode > 0 ? 0 : 65);
-                                else if (b.id === 'trails') {
-                                    state.trailMode = state.trailMode === 'off' ? 'pin1' : 'off';
-                                    document.getElementById('select-trail-mode').value = state.trailMode;
-                                    applyTrailMode(state.trailMode);
-                                } else if (b.id === 'reset') {
-                                    rigGroup.position.set(0, 1.18, -0.62);
-                                    rigGroup.quaternion.identity();
-                                    rigGroup.scale.setScalar(0.022);
-                                }
-                                drawVRPanelCanvas();
-                                return;
-                            }
-                        }
-                    }
+                const btnId = raycastVRPanel(ctrl);
+                if (btnId) {
+                    handleVRButtonClick(btnId);
+                    return;
                 }
                 grabbedByController = ctrl;
                 grabOffsetMatrix.copy(ctrl.matrixWorld).invert().multiply(rigGroup.matrixWorld);
@@ -2305,6 +2477,7 @@
             ctrl.addEventListener('squeezestart', handleGrabStart);
             ctrl.addEventListener('squeezeend', handleGrabEnd);
             scene.add(ctrl);
+            xrControllers.push(ctrl);
             return ctrl;
         }
 
@@ -2331,23 +2504,45 @@
                         }
                     }
                     if (axX !== 0) {
-                        state.speed = Math.max(0.1, Math.min(5.0, +(state.speed + axX * dt * 2.0).toFixed(1)));
+                        state.speed = Math.max(0.1, Math.min(5.0, +(state.speed + axX * dt * 2.0).toFixed(2)));
                         document.getElementById('slider-speed').value = state.speed;
                         document.getElementById('val-speed').textContent = `${state.speed.toFixed(1)}x`;
                     }
                 } else {
-                    if (axX !== 0) rigGroup.rotation.y += axX * dt * 1.6;
                     if (axY !== 0) {
-                        const sc = Math.max(0.008, Math.min(0.06, rigGroup.scale.x * (1 - axY * dt * 0.9)));
-                        rigGroup.scale.setScalar(sc);
+                        const nextScale = Math.max(0.008, Math.min(0.06, rigGroup.scale.x * (1 - axY * dt * 1.2)));
+                        rigGroup.scale.setScalar(nextScale);
+                    }
+                    if (axX !== 0) {
+                        rigGroup.rotation.y += axX * dt * 1.8;
                     }
                     const btnA = gp.buttons[4]?.pressed || false;
                     const btnB = gp.buttons[5]?.pressed || false;
-                    if (btnA && !xrPrevButtons.right.a) { toggleFEA(); drawVRPanelCanvas(); }
-                    if (btnB && !xrPrevButtons.right.b) { togglePlay(); drawVRPanelCanvas(); }
+                    if (btnA && !xrPrevButtons.right.a) {
+                        toggleFEA();
+                        drawVRPanelCanvas();
+                    }
+                    if (btnB && !xrPrevButtons.right.b) {
+                        togglePlay();
+                        drawVRPanelCanvas();
+                    }
                     xrPrevButtons.right.a = btnA;
                     xrPrevButtons.right.b = btnB;
                 }
+            }
+        }
+
+        function updateVRButtonLabel(inVR) {
+            const btn = document.getElementById('btn-enter-vr');
+            if (!btn) return;
+            if (inVR) {
+                btn.innerHTML = '<span>🚪</span> <span>Выйти из VR</span>';
+                btn.classList.remove('border-indigo-400/40', 'hover:bg-indigo-600/80');
+                btn.classList.add('border-rose-400/50', 'bg-rose-600/70', 'hover:bg-rose-500/80');
+            } else {
+                btn.innerHTML = '<span>🥽</span> <span>Войти в VR (Quest 3S)</span>';
+                btn.classList.remove('border-rose-400/50', 'bg-rose-600/70', 'hover:bg-rose-500/80');
+                btn.classList.add('border-indigo-400/40', 'hover:bg-indigo-600/80');
             }
         }
 
@@ -2356,6 +2551,8 @@
             rigGroup.position.set(0, 1.18, -0.62);
             rigGroup.quaternion.identity();
             gridHelper.visible = false;
+            vrHoveredBtnId = null;
+            updateVRButtonLabel(true);
             if (vrPanelMesh) {
                 vrPanelMesh.visible = true;
                 drawVRPanelCanvas();
@@ -2365,16 +2562,22 @@
 
         renderer.xr.addEventListener('sessionend', () => {
             grabbedByController = null;
+            vrHoveredBtnId = null;
             rigGroup.scale.setScalar(1);
             rigGroup.position.set(0, 0, 0);
             rigGroup.quaternion.identity();
             gridHelper.visible = document.getElementById('chk-grid').checked;
+            updateVRButtonLabel(false);
             if (vrPanelMesh) vrPanelMesh.visible = false;
             if (vrLegendMesh) vrLegendMesh.visible = false;
             scene.background = desktopBgColor.clone();
         });
 
         async function launchXR() {
+            if (renderer.xr.isPresenting) {
+                await exitXR();
+                return;
+            }
             const modal = document.getElementById('xr-modal');
             if (!navigator.xr) {
                 modal.classList.remove('hidden');
@@ -2774,7 +2977,7 @@
         };
 
         function updateExpBadge() {
-            const count = [expState.probe, expState.clip, expState.deform, expState.dyno, expState.audio].filter(Boolean).length;
+            const count = getActiveExpCount();
             const pill = document.getElementById('exp-active-pill');
             const badge = document.getElementById('exp-active-count');
             if (badge) badge.textContent = count;
@@ -2782,6 +2985,7 @@
                 if (count > 0) pill.classList.remove('hidden');
                 else pill.classList.add('hidden');
             }
+            if (renderer.xr.isPresenting) drawVRPanelCanvas();
         }
 
         // --- 1. Щуп напряжений (Probe Tool) ---
@@ -2891,6 +3095,7 @@
         });
 
         // --- 2. Динамическое сечение (Clipping Plane) ---
+        const localClipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
         const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
 
         function applyClippingPlane() {
@@ -2900,8 +3105,10 @@
                     const nx = expState.clipAxis === 'x' ? -expState.clipSign : 0;
                     const ny = expState.clipAxis === 'y' ? -expState.clipSign : 0;
                     const nz = expState.clipAxis === 'z' ? -expState.clipSign : 0;
-                    clipPlane.normal.set(nx, ny, nz);
-                    clipPlane.constant = expState.clipPos * expState.clipSign;
+                    localClipPlane.normal.set(nx, ny, nz);
+                    localClipPlane.constant = expState.clipPos * expState.clipSign;
+                    rigGroup.updateMatrixWorld(true);
+                    clipPlane.copy(localClipPlane).applyMatrix4(rigGroup.matrixWorld);
                 }
                 for (let i = 0; i < clippableMaterials.length; i++) {
                     const m = clippableMaterials[i];
@@ -3325,6 +3532,7 @@
                     targetGrabMat.multiplyMatrices(grabbedByController.matrixWorld, grabOffsetMatrix);
                     targetGrabMat.decompose(rigGroup.position, rigGroup.quaternion, rigGroup.scale);
                 }
+                updateVRPanelHover();
             } else {
                 // Плавный перелёт камеры к выбранному ракурсу
                 if (camTargetPos) {
@@ -3341,6 +3549,9 @@
 
             // Обновление мировых матриц, обратной матрицы для FEA-шейдера и горячих точек
             scene.updateMatrixWorld(true);
+            if (expState.clip) {
+                clipPlane.copy(localClipPlane).applyMatrix4(rigGroup.matrixWorld);
+            }
             feaGlobalUniforms.uInvRootMatrix.value.copy(rootGroup.matrixWorld).invert();
             if (expState.deform) {
                 feaGlobalUniforms.uDeformPhase.value += dt * 4.5 * Math.max(0.4, effectiveSpeed);
@@ -3376,6 +3587,7 @@
             applyExplodedView(state.explode);
             updateFEACalculation();
             applyKinematics();
+            drawVRPanelCanvas();
             renderer.setAnimationLoop(animate);
         }
 
